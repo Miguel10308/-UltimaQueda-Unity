@@ -1,41 +1,31 @@
-# Última Queda Unity - Etapa 1 (estrutura inicial)
+# Última Queda Unity - Etapa 2: cena inicial de login
 
-Este pacote é um **esqueleto de migração**, não um jogo completo nem um APK compilado.
+Este pacote acrescenta uma primeira cena de login à estrutura inicial. Ele ainda é um protótipo técnico, não um jogo completo e não é um APK.
 
-## Objetivo
-Preparar a base Unity para Android sem alterar o jogo HTML, o servidor Render ou o banco de dados atual.
-
-## Compatibilidade
-- Unity 6 (6000.0) ou versão LTS compatível.
-- Plataforma alvo: Android.
-- Projeto leve, sem pacotes gráficos pesados nesta primeira etapa.
+## O que foi acrescentado
+- `Assets/Scenes/Login.unity`: cena inicial configurada no Build Settings.
+- `Assets/Scripts/Bootstrap/LoginSceneBootstrap.cs`: monta a interface de login em runtime, sem precisar importar imagens ou fontes externas.
+- `LoginController.Configure(...)`: permite conectar os campos e o texto de status criados pela cena.
+- Dependência `com.unity.ugui` para os componentes de interface usados.
 
 ## Como abrir
-1. Extraia a pasta `UltimaQueda_Unity_Inicial`.
-2. Abra Unity Hub em um computador com Unity instalado.
-3. Selecione **Add / Adicionar projeto** e escolha essa pasta.
-4. Abra `File > Build Profiles` e selecione Android quando chegar à etapa de build.
+1. Extraia a pasta do projeto.
+2. Abra-a no Unity Hub com Unity 6 (6000.0.38f1 ou versão compatível).
+3. Abra `Assets/Scenes/Login.unity`.
+4. Execute com Play. A tela é montada automaticamente.
 
-**Limitação importante:** o Unity Editor não roda oficialmente no Android. Este pacote pode ser guardado e enviado ao GitHub pelo celular, mas a abertura da cena e a compilação do APK ainda exigem um ambiente Unity compatível. Não há APK neste pacote.
+## Como testar a integração com segurança
+- Use somente uma conta de teste já existente.
+- Não use sua conta principal nem dados importantes no primeiro teste.
+- A tela tenta chamar as rotas configuradas em `ApiClient.cs`.
+- As rotas e o formato real das respostas ainda precisam ser confirmados contra o backend atual antes de considerar a integração aprovada.
+- Não foi feita nenhuma alteração no Render, no banco de dados ou no jogo HTML.
 
-## Backend preservado
-O cliente usa as rotas existentes do serviço:
-- `POST /api/auth/login`
-- `GET /api/auth/me`
-- `PUT /api/game/save`
+## Limitações desta entrega
+- Não foi possível executar o Unity Editor nem compilar/testar esta cena neste ambiente.
+- Este pacote não contém APK e não prova que o servidor atualmente aceite essas rotas.
+- O Unity Editor não roda oficialmente no Android; abrir a cena e compilar o APK exige um ambiente Unity compatível.
+- A interface usa o sistema UI clássico (`InputField`/`Text`) para manter a implementação simples nesta etapa.
 
-Base URL atual: `https://ultima-queda.onrender.com`
-
-O código não cria tabelas, não altera contas, não redefine senhas e não executa migrações no banco. O token JWT é mantido apenas em memória nesta primeira etapa. A persistência segura do token e a conversão integral de `gameData` serão tratadas depois de validar o contrato com o servidor.
-
-## Estrutura
-- `Assets/Scripts/Networking/ApiClient.cs`: chamadas HTTP de login, sessão e salvamento.
-- `Assets/Scripts/Networking/ApiDtos.cs`: modelos de resposta.
-- `Assets/Scripts/Player/ThirdPersonMotor.cs`: movimentação 3D básica de protótipo.
-- `Assets/Scripts/UI/LoginController.cs`: exemplo de integração de login com UI.
-- `Docs/MIGRATION_PLAN.md`: etapas e critérios de preservação.
-
-## Testes realizados nesta entrega
-- Estrutura de pastas e arquivos verificada.
-- Endpoints conferidos com o `server.js` do pacote de referência.
-- Não foi possível executar Unity ou compilar C# neste ambiente; portanto, não declarar build ou teste em dispositivo.
+## Próxima etapa
+Validar a cena no Unity, confirmar as rotas do backend e testar login com uma conta de teste. Só depois disso devemos avançar para a cena de treinamento 3D.
