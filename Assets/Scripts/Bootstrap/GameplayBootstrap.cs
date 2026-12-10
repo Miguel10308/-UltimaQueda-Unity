@@ -40,6 +40,8 @@ namespace UltimaQueda.Bootstrap
             player.transform.position = new Vector3(0f, 1.1f, 0f);
             var capsule = player.GetComponent<CapsuleCollider>();
             if (capsule != null) Destroy(capsule);
+            // O pivô do modelo primitivo fica no centro visual, enquanto o pivô do jogador fica no chão.
+            player.GetComponent<MeshRenderer>().transform.localPosition = new Vector3(0f, -1f, 0f);
 
             var characterController = player.AddComponent<CharacterController>();
             characterController.height = 2f;
