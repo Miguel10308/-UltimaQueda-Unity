@@ -11,9 +11,14 @@
 - Comparar `gameData` recebido e salvo antes/depois; usar cópia de segurança e nunca testar com progresso importante inicialmente.
 - Completar serialização JSON sem descartar campos desconhecidos.
 
-## 3. Protótipo jogável
-- Cena de treinamento pequena, personagem capsule provisório, câmera terceira pessoa e controles touch.
-- Movimento, corrida, salto e passagem por janela como ações de gameplay.
+## 3. Protótipo jogável (scripts iniciais adicionados)
+- `ThirdPersonMotor.cs`: movimento relativo à câmera, corrida e salto.
+- `ThirdPersonCamera.cs`: câmera de acompanhamento em terceira pessoa.
+- `MobileJoystick.cs` e `MobileActionButton.cs`: entrada por toque para joystick, corrida e salto.
+- `GameplayBootstrap.cs`: cria um cenário de treino provisório, personagem capsule, câmera e interface touch em runtime.
+- Para experimentar: crie uma cena chamada `Gameplay`, adicione um GameObject vazio chamado `GameplayBootstrap` e anexe o script `UltimaQueda.Bootstrap.GameplayBootstrap`. Adicione essa cena às Build Settings para Android.
+- Esta entrega contém os scripts-base; a cena ainda precisa ser montada/importada e testada no Unity Editor.
+- Movimento, corrida e salto estão no protótipo. A passagem por janela fica para uma subetapa posterior, depois da validação da movimentação.
 
 ## 4. Conteúdo e multiplayer
 - Importar modelos/animações otimizados.
