@@ -97,7 +97,7 @@ namespace UltimaQueda.Bootstrap
         }
         private InputField Input(Transform parent,Vector2 anchor)
         {
-            var go=Image(parent,"JoinCode",anchor,new Vector2(180,58),Color.white);var field=go.AddComponent<InputField>();
+            var go=Image(parent,"JoinCode",anchor,new Vector2(180,58),Color.white);var field=go.AddComponent<InputField>();field.targetGraphic=go.GetComponent<Image>();
             var text=Text(go.transform,"",new Vector2(.5f,.5f),new Vector2(170,52));text.color=Color.black;field.textComponent=text;
             var placeholder=Text(go.transform,"CÓDIGO",new Vector2(.5f,.5f),new Vector2(170,52));placeholder.color=Color.gray;field.placeholder=placeholder;return field;
         }
