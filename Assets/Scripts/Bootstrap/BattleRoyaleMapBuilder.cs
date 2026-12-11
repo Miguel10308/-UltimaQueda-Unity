@@ -10,6 +10,7 @@ namespace UltimaQueda.Bootstrap
     {
         private static Transform root;
         private static Material grass, asphalt, dirt, concrete, roof, glass, bark, leaves, rock, sand;
+        private static Material trim, facadeAccent, industrialAccent, signMaterial;
 
         public static void Build()
         {
@@ -26,6 +27,10 @@ namespace UltimaQueda.Bootstrap
             leaves = Mat("Forest_Leaves", new Color(0.10f, 0.23f, 0.14f));
             rock = Mat("Rock", new Color(0.32f, 0.34f, 0.32f));
             sand = Mat("Landing_Field", new Color(0.48f, 0.43f, 0.31f));
+            trim = Mat("Shared_Facade_Trim", new Color(0.29f, 0.30f, 0.28f));
+            facadeAccent = Mat("Shared_Facade_Accent", new Color(0.37f, 0.34f, 0.28f));
+            industrialAccent = Mat("Industrial_Accent", new Color(0.30f, 0.34f, 0.35f));
+            signMaterial = Mat("District_Sign", new Color(0.12f, 0.16f, 0.15f));
 
             BuildGround();
             BuildRoadNetwork();
@@ -106,9 +111,10 @@ namespace UltimaQueda.Bootstrap
                 new Vector3(t,s.y,s.z), concrete);
             Put(PrimitiveType.Cube, name + "_Right", p + new Vector3(s.x*0.5f,s.y*0.5f,0f),
                 new Vector3(t,s.y,s.z), concrete);
+            // Shared materials keep the number of material instances low on Android.
             // Facade bands, corner columns and roof edge give each block a finished silhouette.
-            Material trim = Mat(name + "_Trim", new Color(0.29f,0.30f,0.28f));
-            Material facadeAccent = Mat(name + "_Accent", new Color(0.37f,0.34f,0.28f));
+            bool industrial = name.StartsWith("Warehouse") || name.StartsWith("Factory");
+            Material wallAccent = industrial ? industrialAccent : facadeAccent;
             Put(PrimitiveType.Cube, name + "_Front_Beltline",
                 p + new Vector3(0f,s.y*0.52f,-s.z*0.5f-0.28f),
                 new Vector3(s.x,0.22f,0.16f), trim);
@@ -119,7 +125,7 @@ namespace UltimaQueda.Bootstrap
             {
                 Put(PrimitiveType.Cube, name + "_Facade_Pillar_" + side,
                     p + new Vector3(side*(s.x*0.5f-0.45f),s.y*0.5f,-s.z*0.5f-0.27f),
-                    new Vector3(0.42f,s.y,0.18f), facadeAccent);
+                    new Vector3(0.42f,s.y,0.18f), wallAccent);
             }
             Put(PrimitiveType.Cube, name + "_Roof", p + new Vector3(0f,s.y+0.2f,0f),
                 new Vector3(s.x+1.4f,0.45f,s.z+1.4f), roof);
@@ -138,11 +144,29 @@ namespace UltimaQueda.Bootstrap
             Put(PrimitiveType.Cube, name + "_Roof_Vent",
                 p + new Vector3(s.x*0.25f,s.y+1.05f,s.z*0.2f),
                 new Vector3(1.2f,0.65f,1f), concrete);
+            if (industrial)
+            {
+                // A broad shutter marks warehouse loading bays without blocking the main entrance.
+                Put(PrimitiveType.Cube, name + "_Loading_Shutter",
+                    p + new Vector3(s.x*0.27f,2.0f,-s.z*0.5f-0.31f),
+                    new Vector3(Mathf.Min(5.5f,s.x*0.30f),3.8f,0.10f), roof);
+                for (int stripe = 0; stripe < 5; stripe++)
+                    Put(PrimitiveType.Cube, name + "_Shutter_Rib_" + stripe,
+                        p + new Vector3(s.x*0.27f,0.55f + stripe*0.68f,-s.z*0.5f-0.39f),
+                        new Vector3(Mathf.Min(5.2f,s.x*0.28f),0.07f,0.04f), trim);
+            }
+            else if (s.y < 9f)
+            {
+                // Small awning gives low-rise city buildings a distinct street silhouette.
+                Put(PrimitiveType.Cube, name + "_Street_Awning",
+                    p + new Vector3(0f,3.15f,-s.z*0.5f-0.85f),
+                    new Vector3(Mathf.Min(8f,s.x*0.72f),0.18f,1.45f), industrialAccent);
+            }
 
             // Simple low-cost furniture gives each accessible building a readable interior.
             Put(PrimitiveType.Cube, name + "_Interior_Back_Wall",
                 p + new Vector3(0f,2.2f,s.z*0.18f),
-                new Vector3(s.x*0.72f,4.4f,0.22f), facadeAccent);
+                new Vector3(s.x*0.72f,4.4f,0.22f), wallAccent);
             Put(PrimitiveType.Cube, name + "_Interior_Counter",
                 p + new Vector3(s.x*0.22f,1.1f,s.z*0.18f),
                 new Vector3(Mathf.Min(4f,s.x*0.32f),2.2f,1.2f), trim);
@@ -196,6 +220,43 @@ namespace UltimaQueda.Bootstrap
                         new Vector3(1.55f,0.95f,0.06f), glass);
                 }
             }
+        }
+
+        private static void BuildDistrictIdentity()
+        {
+            DistrictSign("Sign_Vila_Aurora", "VILA AURORA", new Vector3(-70f, 4.2f, 18f));
+            DistrictSign("Sign_Patio_Ferroviario", "PATIO FERROVIARIO", new Vector3(72f, 4.2f, -12f));
+            DistrictSign("Sign_Mata_do_Pinhal", "MATA DO PINHAL", new Vector3(98f, 4.2f, 24f));
+            DistrictSign("Sign_Campo_do_Sul", "CAMPO DO SUL", new Vector3(30f, 4.2f, -104f));
+            DistrictSign("Sign_Torre_da_Serra", "TORRE DA SERRA", new Vector3(128f, 4.2f, 96f));
+        }
+
+        private static void DistrictSign(string name, string label, Vector3 position)
+        {
+            Put(PrimitiveType.Cube, name + "_Board", position,
+                new Vector3(10f, 1.25f, 0.28f), signMaterial);
+            GameObject textObject = new GameObject(name + "_Text");
+            textObject.transform.SetParent(root, true);
+            textObject.transform.position = position + new Vector3(0f, -0.02f, -0.17f);
+            TextMesh textMesh = textObject.AddComponent<TextMesh>();
+            textMesh.text = label;
+            textMesh.anchor = TextAnchor.MiddleCenter;
+            textMesh.alignment = TextAlignment.Center;
+            textMesh.fontSize = 42;
+            textMesh.characterSize = 0.10f;
+            textMesh.color = new Color(0.88f, 0.86f, 0.72f);
+        }
+
+        private static void WindowFrame(string name, Vector3 p, Material frameMaterial)
+        {
+            Put(PrimitiveType.Cube, name + "_Top", p + new Vector3(0f, 0.56f, 0f),
+                new Vector3(1.82f, 0.14f, 0.16f), frameMaterial);
+            Put(PrimitiveType.Cube, name + "_Bottom", p + new Vector3(0f, -0.56f, 0f),
+                new Vector3(1.82f, 0.14f, 0.16f), frameMaterial);
+            Put(PrimitiveType.Cube, name + "_Left", p + new Vector3(-0.84f, 0f, 0f),
+                new Vector3(0.14f, 1.12f, 0.16f), frameMaterial);
+            Put(PrimitiveType.Cube, name + "_Right", p + new Vector3(0.84f, 0f, 0f),
+                new Vector3(0.14f, 1.12f, 0.16f), frameMaterial);
         }
 
         private static void BuildStreetDetails()
