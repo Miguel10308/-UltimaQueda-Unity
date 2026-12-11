@@ -1,0 +1,129 @@
+extends CharacterBody3D
+
+const SPEED := 5.2
+const SPRINT_SPEED := 8.0
+const JUMP_VELOCITY := 5.0
+const LOOK_SENSITIVITY := 0.006
+
+var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var yaw := 0.0
+var pitch := -0.12
+var move_touch := -1
+var look_touch := -1
+var move_origin := Vector2.ZERO
+var move_vector := Vector2.ZERO
+var camera_pivot: Node3D
+var camera: Camera3D
+var visual: Node3D
+
+func _ready() -> void:
+	_build_body()
+	_build_camera()
+	_build_collision()
+
+func _build_collision() -> void:
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.38
+	shape.height = 1.8
+	var collider := CollisionShape3D.new()
+	collider.shape = shape
+	collider.position.y = 0.9
+	add_child(collider)
+
+func _mat(color: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.roughness = 0.85
+	return m
+
+func _part(parent: Node3D, name: String, size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var node := MeshInstance3D.new()
+	node.name = name
+	node.mesh = mesh
+	node.position = pos
+	node.material_override = _mat(color)
+	parent.add_child(node)
+	return node
+
+func _build_body() -> void:
+	visual = Node3D.new()
+	visual.name = "SoldierVisual"
+	add_child(visual)
+	var dark := Color(0.055, 0.065, 0.06)
+	var cloth := Color(0.12, 0.14, 0.12)
+	var gear := Color(0.20, 0.21, 0.18)
+	_part(visual, "Torso", Vector3(0.78, 0.82, 0.38), Vector3(0, 1.18, 0), cloth)
+	_part(visual, "Vest", Vector3(0.82, 0.62, 0.43), Vector3(0, 1.25, -0.015), gear)
+	_part(visual, "Head", Vector3(0.38, 0.43, 0.36), Vector3(0, 1.83, 0), dark)
+	_part(visual, "Helmet", Vector3(0.48, 0.22, 0.43), Vector3(0, 2.08, 0.015), cloth)
+	_part(visual, "FaceCover", Vector3(0.32, 0.18, 0.37), Vector3(0, 1.73, -0.025), dark)
+	_part(visual, "Backpack", Vector3(0.55, 0.68, 0.25), Vector3(0, 1.28, 0.29), dark)
+	for side in [-1.0, 1.0]:
+		_part(visual, "Shoulder", Vector3(0.28, 0.3, 0.32), Vector3(side * 0.52, 1.42, 0), gear)
+		_part(visual, "Arm", Vector3(0.22, 0.62, 0.25), Vector3(side * 0.55, 1.0, 0), cloth)
+		_part(visual, "Glove", Vector3(0.23, 0.2, 0.25), Vector3(side * 0.55, 0.62, 0), dark)
+		_part(visual, "Thigh", Vector3(0.32, 0.62, 0.34), Vector3(side * 0.21, 0.48, 0), cloth)
+		_part(visual, "KneePad", Vector3(0.29, 0.2, 0.36), Vector3(side * 0.21, 0.24, -0.02), gear)
+		_part(visual, "Boot", Vector3(0.34, 0.2, 0.48), Vector3(side * 0.21, 0.08, -0.07), dark)
+
+func _build_camera() -> void:
+	camera_pivot = Node3D.new()
+	camera_pivot.position = Vector3(0, 1.65, 0)
+	add_child(camera_pivot)
+	camera = Camera3D.new()
+	camera.position = Vector3(0, 1.1, 5.2)
+	camera.current = true
+	camera_pivot.add_child(camera)
+	camera_pivot.rotation.y = yaw
+	camera_pivot.rotation.x = pitch
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			if event.position.x < get_viewport().get_visible_rect().size.x * 0.48 and move_touch == -1:
+				move_touch = event.index
+				move_origin = event.position
+				move_vector = Vector2.ZERO
+			elif look_touch == -1:
+				look_touch = event.index
+				if event.position.x > get_viewport().get_visible_rect().size.x * 0.82 and event.position.y > get_viewport().get_visible_rect().size.y * 0.72:
+					if is_on_floor():
+						velocity.y = JUMP_VELOCITY
+		else:
+			if event.index == move_touch:
+				move_touch = -1
+				move_vector = Vector2.ZERO
+			if event.index == look_touch:
+				look_touch = -1
+	elif event is InputEventScreenDrag:
+		if event.index == move_touch:
+			move_vector = (event.position - move_origin) / 75.0
+			move_vector = move_vector.limit_length(1.0)
+		elif event.index == look_touch:
+			yaw -= event.relative.x * LOOK_SENSITIVITY
+			pitch = clamp(pitch - event.relative.y * LOOK_SENSITIVITY, -0.75, 0.35)
+			camera_pivot.rotation = Vector3(pitch, yaw, 0)
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_SPACE:
+		if is_on_floor():
+			velocity.y = JUMP_VELOCITY
+
+func _physics_process(delta: float) -> void:
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+	var input := Vector2.ZERO
+	input.x = Input.get_action_strength("ui_right") - Input.get_action_strength("ui_left")
+	input.y = Input.get_action_strength("ui_down") - Input.get_action_strength("ui_up")
+	if move_vector.length() > 0.05:
+		input = move_vector
+	input = input.limit_length(1.0)
+	var forward := -camera_pivot.global_basis.z
+	var right := camera_pivot.global_basis.x
+	var direction := (right * input.x + forward * -input.y).normalized()
+	var speed := SPRINT_SPEED if Input.is_key_pressed(KEY_SHIFT) else SPEED
+	velocity.x = direction.x * speed
+	velocity.z = direction.z * speed
+	if direction.length() > 0.1:
+		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(-direction.x, -direction.z), delta * 10.0)
+	move_and_slide()
