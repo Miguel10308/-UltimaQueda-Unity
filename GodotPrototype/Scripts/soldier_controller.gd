@@ -14,6 +14,7 @@ var move_origin := Vector2.ZERO
 var move_vector := Vector2.ZERO
 var camera_pivot: Node3D
 var camera: Camera3D
+var camera_distance := 5.2
 var visual: Node3D
 var drop_active := false
 var parachute_deployed := false
@@ -364,6 +365,21 @@ func _try_break_window() -> void:
 	if target != null and target.has_method("break_window"):
 		target.break_window()
 
+func _update_camera_collision(delta: float) -> void:
+	if camera == null or camera_pivot == null:
+		return
+	var target_distance := camera_distance
+	var ray_start := camera_pivot.global_position
+	var ray_end := camera.global_position
+	var query := PhysicsRayQueryParameters3D.create(ray_start, ray_end)
+	query.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty():
+		var hit_position: Vector3 = hit["position"]
+		target_distance = clampf(ray_start.distance_to(hit_position) - 0.22, 0.65, camera_distance)
+	camera.position.z = move_toward(camera.position.z, target_distance, delta * 18.0)
+
+
 func _physics_process(delta: float) -> void:
 	animation_clock += delta
 	if drop_active and not is_on_floor():
@@ -389,6 +405,7 @@ func _physics_process(delta: float) -> void:
 	if direction.length() > 0.1:
 		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(-direction.x, -direction.z), delta * 10.0)
 	move_and_slide()
+	_update_camera_collision(delta)
 	landing_pose_timer = maxf(landing_pose_timer - delta, 0.0)
 	var move_amount := Vector2(velocity.x, velocity.z).length()
 	if landing_pose_timer > 0.0:
