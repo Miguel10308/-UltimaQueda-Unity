@@ -24,16 +24,7 @@ namespace UltimaQueda.Bootstrap
 
         private void CreateWorld()
         {
-            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            ground.name = "TrainingGround";
-            ground.transform.localScale = new Vector3(8f, 1f, 8f);
-            ground.GetComponent<Renderer>().material.color = new Color(0.20f, 0.28f, 0.22f);
-
-            var lightObject = new GameObject("Sun");
-            var sun = lightObject.AddComponent<Light>();
-            sun.type = LightType.Directional;
-            sun.intensity = 1.1f;
-            lightObject.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+            TrainingMapBuilder.Build();
         }
 
         private void CreatePlayer()
