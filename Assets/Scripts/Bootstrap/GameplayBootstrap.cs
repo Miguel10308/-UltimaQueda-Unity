@@ -3,126 +3,110 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using UltimaQueda.Player;
 using UltimaQueda.UI;
+using UltimaQueda.Networking;
+using UltimaQueda.Gameplay;
 
 namespace UltimaQueda.Bootstrap
 {
-    // Protótipo inicial: cria cenário, personagem, câmera e controles móveis em runtime.
     public class GameplayBootstrap : MonoBehaviour
     {
-        [Header("Modelo 3D")]
-        [SerializeField] private GameObject characterModelPrefab;
-
-        private ThirdPersonMotor motor;
-        private Camera gameCamera;
+        [SerializeField] private GameObject networkPlayerPrefab;
+        private ThirdPersonCamera cameraFollow;
+        private MobileJoystick joystick;
+        private MobileActionButton jumpButton, sprintButton;
+        private InputField joinCode;
+        private Text statusText, codeText;
 
         private void Awake()
         {
-            CreateWorld();
-            CreatePlayer();
-            CreateControls();
-        }
-
-        private void CreateWorld()
-        {
             TrainingMapBuilder.Build();
+            CreateCamera();
+            CreateControls();
+            CreateLobbyUI();
+            var manager = new GameObject("RelayMultiplayerManager").AddComponent<RelayMultiplayerManager>();
+            manager.LocalPlayerReady += AttachLocalPlayer;
+            manager.StatusChanged += UpdateStatus;
+            manager.Initialize(networkPlayerPrefab);
         }
 
-        private void CreatePlayer()
+        private void CreateCamera()
         {
-            var player = new GameObject("Player");
-            player.transform.position = new Vector3(0f, 1.1f, 0f);
+            var go = new GameObject("Main Camera");
+            go.tag="MainCamera";
+            go.AddComponent<Camera>();
+            go.AddComponent<AudioListener>();
+            cameraFollow=go.AddComponent<ThirdPersonCamera>();
+            go.transform.position=new Vector3(0,3,-5);
+        }
 
-            var characterController = player.AddComponent<CharacterController>();
-            characterController.height = 2f;
-            characterController.radius = 0.42f;
-            characterController.center = Vector3.zero;
-            motor = player.AddComponent<ThirdPersonMotor>();
-            player.AddComponent<ThirdPersonAnimationDriver>();
+        private void AttachLocalPlayer(NetworkPlayerMotor player)
+        {
+            cameraFollow.SetTarget(player.transform);
+            RectTransform knob=joystick.transform.Find("Handle") as RectTransform;
+            joystick.Configure(player,knob);
+            jumpButton.Configure(player,false);
+            sprintButton.Configure(player,true);
+        }
 
-            if (characterModelPrefab != null)
-            {
-                var visual = Instantiate(characterModelPrefab, player.transform);
-                visual.name = "CharacterVisual";
-                visual.transform.localPosition = Vector3.down;
-                visual.transform.localRotation = Quaternion.identity;
-                visual.transform.localScale = Vector3.one;
-
-                var animator = visual.GetComponentInChildren<Animator>();
-                if (animator == null)
-                    Debug.LogWarning("O modelo 3D foi atribuído, mas não contém Animator. Configure um Animator Controller para habilitar animações.");
-            }
-            else
-            {
-                Debug.LogWarning("Nenhum modelo 3D atribuído em Character Model Prefab. O jogador ficará invisível até um prefab real ser ligado no Inspector.");
-            }
-
-            var cameraObject = new GameObject("Main Camera");
-            cameraObject.tag = "MainCamera";
-            gameCamera = cameraObject.AddComponent<Camera>();
-            cameraObject.AddComponent<AudioListener>();
-            var follow = cameraObject.AddComponent<ThirdPersonCamera>();
-            follow.SetTarget(player.transform);
-            cameraObject.transform.position = player.transform.position + new Vector3(0f, 3f, -5f);
+        private void UpdateStatus(string status)
+        {
+            if(statusText!=null) statusText.text=status;
+            if(codeText!=null) codeText.text=RelayMultiplayerManager.Instance==null || string.IsNullOrEmpty(RelayMultiplayerManager.Instance.JoinCode) ? "" : "Código: "+RelayMultiplayerManager.Instance.JoinCode;
         }
 
         private void CreateControls()
         {
-            if (EventSystem.current == null)
-                new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
-
-            var canvasObject = new GameObject("MobileControls", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            var scaler = canvasObject.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1080f, 1920f);
-
-            var joystick = MakeImage(canvas.transform, "Joystick", new Vector2(0.15f, 0.16f), new Vector2(220f, 220f),
-                new Color(1f, 1f, 1f, 0.22f));
-            var handle = MakeImage(joystick.transform, "Handle", new Vector2(0.5f, 0.5f), new Vector2(90f, 90f),
-                new Color(1f, 1f, 1f, 0.55f));
-            joystick.AddComponent<MobileJoystick>().Configure(motor, handle.GetComponent<RectTransform>());
-
-            var jump = MakeImage(canvas.transform, "JumpButton", new Vector2(0.88f, 0.17f), new Vector2(150f, 150f),
-                new Color(0.12f, 0.58f, 0.95f, 0.75f));
-            MakeLabel(jump.transform, "PULAR");
-            jump.AddComponent<MobileActionButton>().Configure(motor, false);
-
-            var sprint = MakeImage(canvas.transform, "SprintButton", new Vector2(0.76f, 0.31f), new Vector2(130f, 130f),
-                new Color(0.18f, 0.72f, 0.42f, 0.75f));
-            MakeLabel(sprint.transform, "CORRER");
-            sprint.AddComponent<MobileActionButton>().Configure(motor, true);
+            if(EventSystem.current==null) new GameObject("EventSystem",typeof(EventSystem),typeof(StandaloneInputModule));
+            var canvasGO=new GameObject("MobileControls",typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
+            var canvas=canvasGO.GetComponent<Canvas>(); canvas.renderMode=RenderMode.ScreenSpaceOverlay;
+            var scaler=canvasGO.GetComponent<CanvasScaler>(); scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution=new Vector2(1080,1920);
+            var baseJoy=Image(canvas.transform,"Joystick",new Vector2(.15f,.16f),new Vector2(220,220),new Color(1,1,1,.22f));
+            var knob=Image(baseJoy.transform,"Handle",new Vector2(.5f,.5f),new Vector2(90,90),new Color(1,1,1,.55f));
+            joystick=baseJoy.AddComponent<MobileJoystick>(); joystick.Configure((ThirdPersonMotor)null,knob.GetComponent<RectTransform>());
+            var jump=Image(canvas.transform,"Jump",new Vector2(.88f,.17f),new Vector2(150,150),new Color(.12f,.58f,.95f,.75f)); Label(jump.transform,"PULAR");
+            jumpButton=jump.AddComponent<MobileActionButton>(); jumpButton.Configure((ThirdPersonMotor)null,false);
+            var sprint=Image(canvas.transform,"Sprint",new Vector2(.76f,.31f),new Vector2(130,130),new Color(.18f,.72f,.42f,.75f)); Label(sprint.transform,"CORRER");
+            sprintButton=sprint.AddComponent<MobileActionButton>(); sprintButton.Configure((ThirdPersonMotor)null,true);
         }
 
-        private GameObject MakeImage(Transform parent, string name, Vector2 anchor, Vector2 size, Color color)
+        private void CreateLobbyUI()
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
-            go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = anchor;
-            rect.anchorMax = anchor;
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.anchoredPosition = Vector2.zero;
-            rect.sizeDelta = size;
-            go.GetComponent<Image>().color = color;
-            return go;
+            Transform canvas=GameObject.Find("MobileControls").transform;
+            Button solo=Button(canvas,"SOLO",new Vector2(.18f,.91f)); solo.onClick.AddListener(()=>Create(BattleRoyaleTeamMode.Solo));
+            Button duo=Button(canvas,"DUO",new Vector2(.36f,.91f)); duo.onClick.AddListener(()=>Create(BattleRoyaleTeamMode.Duo));
+            Button squad=Button(canvas,"SQUAD",new Vector2(.54f,.91f)); squad.onClick.AddListener(()=>Create(BattleRoyaleTeamMode.Squad));
+            joinCode=Input(canvas,new Vector2(.75f,.91f));
+            Button join=Button(canvas,"ENTRAR",new Vector2(.92f,.91f)); join.onClick.AddListener(()=>RelayMultiplayerManager.Instance?.JoinRoom(joinCode.text));
+            statusText=Text(canvas,"Aguardando",new Vector2(.5f,.85f),new Vector2(850,45));
+            codeText=Text(canvas,"",new Vector2(.5f,.81f),new Vector2(850,45));
+            Button leave=Button(canvas,"SAIR",new Vector2(.92f,.75f)); leave.onClick.AddListener(()=>RelayMultiplayerManager.Instance?.LeaveRoom());
         }
 
-        private void MakeLabel(Transform parent, string value)
+        private void Create(BattleRoyaleTeamMode mode) { RelayMultiplayerManager.Instance?.CreateRoom(mode); }
+
+        private GameObject Image(Transform parent,string name,Vector2 anchor,Vector2 size,Color color)
         {
-            var go = new GameObject("Label", typeof(RectTransform), typeof(Text));
-            go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-            var label = go.GetComponent<Text>();
-            label.text = value;
-            label.alignment = TextAnchor.MiddleCenter;
-            label.color = Color.white;
-            label.fontSize = 24;
-            label.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            var go=new GameObject(name,typeof(RectTransform),typeof(Image)); go.transform.SetParent(parent,false);
+            var r=go.GetComponent<RectTransform>(); r.anchorMin=anchor;r.anchorMax=anchor;r.pivot=new Vector2(.5f,.5f);r.anchoredPosition=Vector2.zero;r.sizeDelta=size;
+            go.GetComponent<Image>().color=color;return go;
         }
+        private Button Button(Transform parent,string value,Vector2 anchor)
+        {
+            var go=Image(parent,value,new Vector2(anchor.x,anchor.y),new Vector2(145,58),new Color(.08f,.2f,.29f,.9f));
+            var b=go.AddComponent<Button>(); Label(go.transform,value,19); return b;
+        }
+        private InputField Input(Transform parent,Vector2 anchor)
+        {
+            var go=Image(parent,"JoinCode",anchor,new Vector2(180,58),Color.white);var field=go.AddComponent<InputField>();
+            var text=Text(go.transform,"",new Vector2(.5f,.5f),new Vector2(170,52));text.color=Color.black;field.textComponent=text;
+            var placeholder=Text(go.transform,"CÓDIGO",new Vector2(.5f,.5f),new Vector2(170,52));placeholder.color=Color.gray;field.placeholder=placeholder;return field;
+        }
+        private Text Text(Transform parent,string value,Vector2 anchor,Vector2 size)
+        {
+            var go=new GameObject("Text",typeof(RectTransform),typeof(Text));go.transform.SetParent(parent,false);
+            var r=go.GetComponent<RectTransform>();r.anchorMin=anchor;r.anchorMax=anchor;r.pivot=new Vector2(.5f,.5f);r.anchoredPosition=Vector2.zero;r.sizeDelta=size;
+            var t=go.GetComponent<Text>();t.text=value;t.alignment=TextAnchor.MiddleCenter;t.color=Color.white;t.fontSize=21;t.font=Resources.GetBuiltinResource<Font>("Arial.ttf");return t;
+        }
+        private void Label(Transform parent,string value,int size=24) { Text(parent,value,new Vector2(.5f,.5f),new Vector2(170,60)).fontSize=size; }
     }
 }
