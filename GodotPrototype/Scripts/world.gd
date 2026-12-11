@@ -228,6 +228,66 @@ func _street_lamp(pos: Vector3) -> void:
 	add_child(lens)
 
 
+
+func _abandoned_car(pos: Vector3, rotation_y: float, paint_color: Color) -> void:
+	var car := Node3D.new()
+	car.name = "AbandonedCar"
+	car.position = pos
+	car.rotation_degrees.y = rotation_y
+	add_child(car)
+	_detail(car, "CarChassis", Vector3(2.15, 0.62, 4.35), Vector3(0, 0.72, 0), paint_color)
+	_detail(car, "CarCabin", Vector3(1.78, 0.82, 2.15), Vector3(0, 1.40, -0.18), Color(0.19, 0.21, 0.20))
+	_detail(car, "FrontGlass", Vector3(1.58, 0.58, 0.06), Vector3(0, 1.48, -1.28), Color(0.09, 0.15, 0.17))
+	_detail(car, "RearGlass", Vector3(1.58, 0.52, 0.06), Vector3(0, 1.48, 0.92), Color(0.09, 0.14, 0.15))
+	for side in [-1.0, 1.0]:
+		_detail(car, "SideWindow", Vector3(0.05, 0.48, 0.88), Vector3(side * 0.91, 1.48, -0.20), Color(0.08, 0.13, 0.14))
+		for axle_z in [-1.35, 1.35]:
+			var wheel := MeshInstance3D.new()
+			wheel.name = "Wheel"
+			var wheel_mesh := CylinderMesh.new()
+			wheel_mesh.top_radius = 0.39
+			wheel_mesh.bottom_radius = 0.39
+			wheel_mesh.height = 0.22
+			wheel.mesh = wheel_mesh
+			wheel.rotation_degrees.z = 90
+			wheel.position = Vector3(side * 1.08, 0.42, axle_z)
+			wheel.material_override = _material(Color(0.055, 0.06, 0.055), 0.98)
+			car.add_child(wheel)
+	_detail(car, "FrontBumper", Vector3(2.20, 0.18, 0.18), Vector3(0, 0.48, -2.18), Color(0.13, 0.14, 0.13))
+	_detail(car, "RearBumper", Vector3(2.20, 0.18, 0.18), Vector3(0, 0.48, 2.18), Color(0.13, 0.14, 0.13))
+	_detail(car, "HoodDamage", Vector3(0.75, 0.035, 0.48), Vector3(-0.42, 1.05, -1.55), Color(0.25, 0.22, 0.17))
+
+
+func _debris_cluster(pos: Vector3, scale_factor: float) -> void:
+	var debris := Node3D.new()
+	debris.name = "StreetDebris"
+	debris.position = pos
+	add_child(debris)
+	var rubble_colors := [Color(0.31, 0.30, 0.27), Color(0.22, 0.23, 0.21), Color(0.39, 0.36, 0.30)]
+	var offsets := [
+		Vector3(-0.55, 0.16, 0.10),
+		Vector3(0.10, 0.12, -0.30),
+		Vector3(0.58, 0.10, 0.24),
+		Vector3(-0.18, 0.08, 0.62),
+		Vector3(0.42, 0.20, -0.68)
+	]
+	for i in range(offsets.size()):
+		var chunk := _detail(debris, "ConcreteRubble", Vector3(0.55, 0.28, 0.42) * scale_factor, offsets[i] * scale_factor, rubble_colors[i % rubble_colors.size()])
+		chunk.rotation_degrees = Vector3(float(i * 13), float(i * 29), float(i * 17))
+	_detail(debris, "BrokenPlank", Vector3(1.5, 0.10, 0.16) * scale_factor, Vector3(0.15, 0.22, 0.1) * scale_factor, Color(0.22, 0.16, 0.11))
+
+
+func _shrub(pos: Vector3, size: float) -> void:
+	var bush := MeshInstance3D.new()
+	bush.name = "RoadsideShrub"
+	var bush_mesh := SphereMesh.new()
+	bush_mesh.radius = size
+	bush_mesh.height = size * 1.65
+	bush.mesh = bush_mesh
+	bush.position = pos + Vector3(0, size * 0.65, 0)
+	bush.material_override = _material(Color(0.13, 0.20, 0.11), 1.0)
+	add_child(bush)
+
 func _build_environment() -> void:
 	var world_env := WorldEnvironment.new()
 	var environment := Environment.new()
@@ -251,6 +311,17 @@ func _build_environment() -> void:
 		_detail(self, "RoadMarking", Vector3(0.22, 0.025, 3.0), Vector3(0, 0.09, float(z)), Color(0.72, 0.68, 0.48))
 	_box(self, "SidewalkLeft", Vector3(3, 0.25, 100), Vector3(-7.5, 0.08, -8), Color(0.34, 0.34, 0.30))
 	_box(self, "SidewalkRight", Vector3(3, 0.25, 100), Vector3(7.5, 0.08, -8), Color(0.34, 0.34, 0.30))
+	# Meio-fio e detalhes quebrados nas bordas das calçadas.
+	_detail(self, "CurbLeft", Vector3(0.22, 0.34, 100), Vector3(-6.0, 0.16, -8), Color(0.27, 0.27, 0.24))
+	_detail(self, "CurbRight", Vector3(0.22, 0.34, 100), Vector3(6.0, 0.16, -8), Color(0.27, 0.27, 0.24))
+	_abandoned_car(Vector3(11.2, 0, -9), -12.0, Color(0.28, 0.29, 0.25))
+	_abandoned_car(Vector3(-11.0, 0, -34), 18.0, Color(0.32, 0.25, 0.19))
+	_debris_cluster(Vector3(-10.2, 0, -17.0), 1.15)
+	_debris_cluster(Vector3(11.0, 0, 8.0), 0.9)
+	_debris_cluster(Vector3(-24.0, 0, 17.0), 1.3)
+	for shrub_pos in [Vector3(-25, 0, -10), Vector3(-31, 0, 10), Vector3(26, 0, 12), Vector3(31, 0, -27), Vector3(-24, 0, -39), Vector3(24, 0, -39)]:
+		_shrub(shrub_pos, 0.75)
+
 	for lamp_z in [-42.0, -22.0, -2.0, 18.0]:
 		_street_lamp(Vector3(-9.4, 0, lamp_z))
 		_street_lamp(Vector3(9.4, 0, lamp_z + 8.0))
