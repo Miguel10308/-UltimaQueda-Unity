@@ -379,6 +379,55 @@ func _street_prop(pos: Vector3) -> void:
 	_detail(prop, "StreetSignStripe", Vector3(0.54, 0.055, 0.025), Vector3(1.0, 2.05, -0.052), Color(0.62, 0.57, 0.38))
 
 
+
+func _road_damage(pos: Vector3, scale_factor: float) -> void:
+	var patch := Node3D.new()
+	patch.name = "CrackedRoadPatch"
+	patch.position = pos
+	add_child(patch)
+	var crack_color := _material(Color(0.055, 0.06, 0.058), 1.0)
+	var crack_specs := [
+		[Vector3(1.8, 0.018, 0.10), Vector3(0, 0.0, 0), -18.0],
+		[Vector3(1.1, 0.018, 0.08), Vector3(-0.48, 0.0, 0.28), 32.0],
+		[Vector3(0.85, 0.018, 0.07), Vector3(0.38, 0.0, -0.24), 68.0],
+		[Vector3(0.72, 0.018, 0.07), Vector3(0.72, 0.0, 0.18), -42.0]
+	]
+	for spec in crack_specs:
+		var line := MeshInstance3D.new()
+		line.name = "AsphaltCrack"
+		var line_mesh := BoxMesh.new()
+		line_mesh.size = spec[0] * scale_factor
+		line.mesh = line_mesh
+		line.position = spec[1] * scale_factor
+		line.position.y = 0.085
+		line.rotation_degrees.y = float(spec[2])
+		line.material_override = crack_color
+		patch.add_child(line)
+
+	var edge := MeshInstance3D.new()
+	edge.name = "BrokenAsphaltEdge"
+	var edge_mesh := BoxMesh.new()
+	edge_mesh.size = Vector3(0.85, 0.025, 0.42) * scale_factor
+	edge.mesh = edge_mesh
+	edge.position = Vector3(-0.85, 0.075, 0.42) * scale_factor
+	edge.rotation_degrees.y = -24.0
+	edge.material_override = _material(Color(0.22, 0.22, 0.20), 1.0)
+	patch.add_child(edge)
+
+
+func _concrete_barrier(pos: Vector3, rotation_y: float) -> void:
+	var barrier := Node3D.new()
+	barrier.name = "RoadsideConcreteBarrier"
+	barrier.position = pos
+	barrier.rotation_degrees.y = rotation_y
+	add_child(barrier)
+	_box(barrier, "BarrierBase", Vector3(3.4, 0.28, 0.82), Vector3(0, 0.14, 0), Color(0.30, 0.30, 0.27))
+	_box(barrier, "BarrierBody", Vector3(2.9, 0.82, 0.62), Vector3(0, 0.68, 0), Color(0.36, 0.35, 0.31))
+	_detail(barrier, "BarrierTop", Vector3(2.9, 0.12, 0.62), Vector3(0, 1.15, 0), Color(0.25, 0.26, 0.23))
+	for x in [-0.92, 0.92]:
+		_detail(barrier, "FadedReflector", Vector3(0.34, 0.12, 0.035), Vector3(x, 0.83, -0.326), Color(0.58, 0.48, 0.30))
+
+
 func _fence_line(start: Vector3, finish: Vector3) -> void:
 	var delta := finish - start
 	var length := delta.length()
@@ -454,6 +503,11 @@ func _build_environment() -> void:
 	_debris_cluster(Vector3(-10.2, 0, -17.0), 1.15)
 	_debris_cluster(Vector3(11.0, 0, 8.0), 0.9)
 	_debris_cluster(Vector3(-24.0, 0, 17.0), 1.3)
+	_road_damage(Vector3(-2.8, 0, -16.0), 1.2)
+	_road_damage(Vector3(3.2, 0, 13.0), 0.9)
+	_road_damage(Vector3(-1.5, 0, 31.0), 1.1)
+	_concrete_barrier(Vector3(-3.8, 0, -31.0), 12.0)
+	_concrete_barrier(Vector3(4.0, 0, 25.0), -8.0)
 	_street_prop(Vector3(-8.9, 0, -4.0))
 	_street_prop(Vector3(8.8, 0, 20.0))
 
