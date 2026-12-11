@@ -99,6 +99,11 @@ namespace UltimaQueda.Bootstrap
         private static void Building(string name, Vector3 p, Vector3 s, bool windows)
         {
             float t = 0.45f;
+            // Resolve the shared facade material before constructing any wall.
+            bool industrial = name.StartsWith("Warehouse") || name.StartsWith("Factory");
+            Material wallAccent = industrial ? industrialAccent : facadeAccent;
+            Material wallMaterial = industrial ? industrialWall :
+                (name.EndsWith("1") || name.EndsWith("4") ? cityWallWarm : cityWallCool);
             Put(PrimitiveType.Cube, name + "_Floor", p + new Vector3(0f,0.12f,0f),
                 new Vector3(s.x-0.3f,0.24f,s.z-0.3f), concrete);
             // Split the front wall to leave a walkable doorway in the center.
@@ -117,10 +122,6 @@ namespace UltimaQueda.Bootstrap
                 new Vector3(t,s.y,s.z), wallMaterial);
             // Shared materials keep the number of material instances low on Android.
             // Facade bands, corner columns and roof edge give each block a finished silhouette.
-            bool industrial = name.StartsWith("Warehouse") || name.StartsWith("Factory");
-            Material wallAccent = industrial ? industrialAccent : facadeAccent;
-            Material wallMaterial = industrial ? industrialWall :
-                (name.EndsWith("1") || name.EndsWith("4") ? cityWallWarm : cityWallCool);
             Put(PrimitiveType.Cube, name + "_Front_Beltline",
                 p + new Vector3(0f,s.y*0.52f,-s.z*0.5f-0.28f),
                 new Vector3(s.x,0.22f,0.16f), trim);
