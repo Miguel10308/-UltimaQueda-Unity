@@ -435,6 +435,20 @@ func _drain_grate(pos: Vector3, rotation_y: float) -> void:
 		_detail(grate, "DrainSlot", Vector3(0.045, 0.018, 0.40), Vector3(-0.45 + float(i) * 0.15, 0.025, 0), Color(0.055, 0.06, 0.055))
 
 
+func _utility_cabinet(pos: Vector3, rotation_y: float) -> void:
+	var cabinet := Node3D.new()
+	cabinet.name = "WeatheredStreetUtilityCabinet"
+	cabinet.position = pos
+	cabinet.rotation_degrees.y = rotation_y
+	add_child(cabinet)
+	_detail(cabinet, "CabinetConcreteFoot", Vector3(0.95, 0.12, 0.72), Vector3(0, 0.06, 0), Color(0.22, 0.22, 0.20))
+	_detail(cabinet, "CabinetBody", Vector3(0.82, 1.18, 0.62), Vector3(0, 0.71, 0), Color(0.25, 0.29, 0.25))
+	_detail(cabinet, "CabinetDoor", Vector3(0.66, 0.88, 0.035), Vector3(0, 0.72, -0.33), Color(0.19, 0.23, 0.20))
+	_detail(cabinet, "CabinetHandle", Vector3(0.045, 0.20, 0.045), Vector3(0.24, 0.72, -0.36), Color(0.48, 0.45, 0.35))
+	for vent_y in [0.38, 0.48, 0.58]:
+		_detail(cabinet, "CabinetVent", Vector3(0.28, 0.025, 0.025), Vector3(-0.12, vent_y, -0.36), Color(0.08, 0.10, 0.09))
+
+
 func _bollard(pos: Vector3) -> void:
 	var post := MeshInstance3D.new()
 	post.name = "WornSidewalkBollard"
@@ -610,6 +624,8 @@ func _build_environment() -> void:
 	for bollard_x in [-5.2, 5.2]:
 		_bollard(Vector3(bollard_x, 0, 44.0))
 		_bollard(Vector3(bollard_x, 0, -26.0))
+	_utility_cabinet(Vector3(12.4, 0, -10.0), 90.0)
+	_utility_cabinet(Vector3(-12.4, 0, 27.0), -90.0)
 
 	for shrub_pos in [Vector3(-25, 0, -10), Vector3(-31, 0, 10), Vector3(26, 0, 12), Vector3(31, 0, -27), Vector3(-24, 0, -39), Vector3(24, 0, -39)]:
 		_shrub(shrub_pos, 0.75)
