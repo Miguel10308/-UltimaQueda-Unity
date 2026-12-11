@@ -106,34 +106,87 @@ func _part(parent: Node3D, name: String, size: Vector3, pos: Vector3, color: Col
 	parent.add_child(node)
 	return node
 
+func _ellipsoid_part(parent: Node3D, name: String, size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.5
+	mesh.height = 1.0
+	var node := MeshInstance3D.new()
+	node.name = name
+	node.mesh = mesh
+	node.scale = size
+	node.position = pos
+	node.material_override = _mat(color)
+	parent.add_child(node)
+	return node
+
+
+func _capsule_part(parent: Node3D, name: String, radius: float, height: float, pos: Vector3, color: Color) -> MeshInstance3D:
+	var mesh := CapsuleMesh.new()
+	mesh.radius = radius
+	mesh.height = height
+	var node := MeshInstance3D.new()
+	node.name = name
+	node.mesh = mesh
+	node.position = pos
+	node.material_override = _mat(color)
+	parent.add_child(node)
+	return node
+
+
 func _build_body() -> void:
 	visual = Node3D.new()
 	visual.name = "SoldierVisual"
 	add_child(visual)
-	var dark := Color(0.055, 0.065, 0.06)
-	var cloth := Color(0.12, 0.14, 0.12)
-	var gear := Color(0.20, 0.21, 0.18)
-	_part(visual, "Torso", Vector3(0.78, 0.82, 0.38), Vector3(0, 1.18, 0), cloth)
-	_part(visual, "Vest", Vector3(0.82, 0.62, 0.43), Vector3(0, 1.25, -0.015), gear)
-	_part(visual, "Head", Vector3(0.38, 0.43, 0.36), Vector3(0, 1.83, 0), dark)
-	_part(visual, "Helmet", Vector3(0.48, 0.22, 0.43), Vector3(0, 2.08, 0.015), cloth)
-	_part(visual, "FaceCover", Vector3(0.32, 0.18, 0.37), Vector3(0, 1.73, -0.025), dark)
-	_part(visual, "Backpack", Vector3(0.55, 0.68, 0.25), Vector3(0, 1.28, 0.29), dark)
+	var dark := Color(0.045, 0.052, 0.048)
+	var cloth := Color(0.16, 0.18, 0.15)
+	var cloth_light := Color(0.22, 0.23, 0.18)
+	var gear := Color(0.20, 0.22, 0.18)
+	var fabric := Color(0.29, 0.28, 0.22)
+
+	# Silhueta anatômica arredondada, mantendo pivôs compatíveis com as animações.
+	_ellipsoid_part(visual, "Torso", Vector3(0.72, 0.88, 0.43), Vector3(0, 1.20, 0), cloth)
+	_ellipsoid_part(visual, "ChestRig", Vector3(0.78, 0.61, 0.46), Vector3(0, 1.29, -0.035), gear)
+	_ellipsoid_part(visual, "UpperChestPanel", Vector3(0.56, 0.26, 0.045), Vector3(0, 1.48, -0.265), cloth_light)
+	_ellipsoid_part(visual, "Neck", Vector3(0.20, 0.20, 0.20), Vector3(0, 1.72, 0), dark)
+	_ellipsoid_part(visual, "Head", Vector3(0.34, 0.43, 0.31), Vector3(0, 1.91, -0.015), Color(0.30, 0.25, 0.19))
+	_ellipsoid_part(visual, "HelmetShell", Vector3(0.43, 0.27, 0.39), Vector3(0, 2.13, 0.015), cloth)
+	_part(visual, "HelmetFrontRim", Vector3(0.48, 0.045, 0.12), Vector3(0, 2.04, -0.20), dark)
+	_ellipsoid_part(visual, "FaceCover", Vector3(0.27, 0.19, 0.29), Vector3(0, 1.78, -0.16), dark)
+	_part(visual, "EyeShade", Vector3(0.43, 0.075, 0.045), Vector3(0, 1.96, -0.292), dark)
+
+	# Colete com bolsos, fivelas e alças em volumes separados.
 	for side in [-1.0, 1.0]:
-		_part(visual, "Shoulder", Vector3(0.28, 0.3, 0.32), Vector3(side * 0.52, 1.42, 0), gear)
+		_ellipsoid_part(visual, "ShoulderArmor", Vector3(0.25, 0.20, 0.28), Vector3(side * 0.43, 1.48, 0), gear)
+		_part(visual, "ChestPouch", Vector3(0.20, 0.22, 0.13), Vector3(side * 0.22, 1.20, -0.275), cloth_light)
+		_part(visual, "WaistPouch", Vector3(0.18, 0.19, 0.14), Vector3(side * 0.30, 0.91, -0.20), gear)
+		_part(visual, "VestStrap", Vector3(0.075, 0.52, 0.06), Vector3(side * 0.31, 1.32, -0.25), fabric)
+		_part(visual, "GloveCuff", Vector3(0.25, 0.10, 0.25), Vector3(side * 0.55, 0.70, 0), dark)
+
+	# Mochila arredondada, bolsos laterais e correias.
+	_ellipsoid_part(visual, "BackpackMain", Vector3(0.53, 0.65, 0.31), Vector3(0, 1.28, 0.31), dark)
+	_part(visual, "BackpackTopFlap", Vector3(0.42, 0.16, 0.30), Vector3(0, 1.59, 0.30), gear)
+	for side in [-1.0, 1.0]:
+		_part(visual, "BackpackSidePouch", Vector3(0.15, 0.34, 0.25), Vector3(side * 0.30, 1.22, 0.29), gear)
+
+	for side in [-1.0, 1.0]:
 		var arm := Node3D.new()
 		arm.name = "LeftArmPivot" if side < 0 else "RightArmPivot"
-		arm.position = Vector3(side * 0.55, 1.3, 0)
+		arm.position = Vector3(side * 0.53, 1.40, 0)
 		visual.add_child(arm)
-		_part(arm, "Arm", Vector3(0.22, 0.62, 0.25), Vector3(0, -0.3, 0), cloth)
-		_part(arm, "Glove", Vector3(0.23, 0.2, 0.25), Vector3(0, -0.68, 0), dark)
+		_capsule_part(arm, "UpperArm", 0.135, 0.53, Vector3(0, -0.27, 0), cloth)
+		_ellipsoid_part(arm, "ElbowPad", Vector3(0.17, 0.16, 0.18), Vector3(0, -0.48, -0.015), gear)
+		_capsule_part(arm, "Forearm", 0.115, 0.43, Vector3(0, -0.68, -0.01), cloth_light)
+		_ellipsoid_part(arm, "Glove", Vector3(0.15, 0.17, 0.15), Vector3(0, -0.91, -0.025), dark)
+
 		var leg := Node3D.new()
 		leg.name = "LeftLegPivot" if side < 0 else "RightLegPivot"
-		leg.position = Vector3(side * 0.21, 0.78, 0)
+		leg.position = Vector3(side * 0.21, 0.83, 0)
 		visual.add_child(leg)
-		_part(leg, "Thigh", Vector3(0.32, 0.62, 0.34), Vector3(0, -0.3, 0), cloth)
-		_part(leg, "KneePad", Vector3(0.29, 0.2, 0.36), Vector3(0, -0.54, -0.02), gear)
-		_part(leg, "Boot", Vector3(0.34, 0.2, 0.48), Vector3(0, -0.7, -0.07), dark)
+		_capsule_part(leg, "Thigh", 0.17, 0.62, Vector3(0, -0.30, 0), cloth)
+		_ellipsoid_part(leg, "KneePad", Vector3(0.22, 0.20, 0.23), Vector3(0, -0.55, -0.10), gear)
+		_capsule_part(leg, "LowerLeg", 0.13, 0.43, Vector3(0, -0.76, 0.01), cloth_light)
+		_part(leg, "Boot", Vector3(0.29, 0.19, 0.43), Vector3(0, -1.00, -0.075), dark)
+		_part(leg, "BootSole", Vector3(0.30, 0.055, 0.44), Vector3(0, -1.105, -0.075), Color(0.025, 0.028, 0.025))
 		if side < 0:
 			left_arm = arm
 			left_leg = leg
