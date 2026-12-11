@@ -26,6 +26,7 @@ var left_leg: Node3D
 var right_leg: Node3D
 var animation_clock := 0.0
 var landing_audio: AudioStreamPlayer3D
+var landing_pose_timer := 0.0
 
 func _ready() -> void:
 	_build_body()
@@ -174,22 +175,26 @@ func _build_parachute() -> void:
 	canopy_mesh.radius = 2.1
 	canopy_mesh.height = 1.15
 	canopy.mesh = canopy_mesh
-	canopy.scale = Vector3(1.0, 0.48, 0.72)
+	canopy.scale = Vector3(0.12, 0.08, 0.12)
 	var fabric := StandardMaterial3D.new()
 	fabric.albedo_color = Color(0.72, 0.18, 0.10)
 	fabric.roughness = 0.8
 	canopy.material_override = fabric
 	parachute_visual.add_child(canopy)
+	var canopy_tween := create_tween()
+	canopy_tween.tween_property(canopy, "scale", Vector3(1.0, 0.48, 0.72), 0.65).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	for side in [-1.0, 1.0]:
-		var line := MeshInstance3D.new()
-		var line_mesh := CylinderMesh.new()
-		line_mesh.top_radius = 0.018
-		line_mesh.bottom_radius = 0.018
-		line_mesh.height = 2.5
-		line.mesh = line_mesh
-		line.position = Vector3(side * 0.65, -1.25, 0)
-		line.material_override = _mat(Color(0.82, 0.80, 0.72))
-		parachute_visual.add_child(line)
+		for cord_index in range(3):
+			var line := MeshInstance3D.new()
+			var line_mesh := CylinderMesh.new()
+			line_mesh.top_radius = 0.012
+			line_mesh.bottom_radius = 0.012
+			line_mesh.height = 2.6
+			line.mesh = line_mesh
+			line.position = Vector3(side * (0.35 + float(cord_index) * 0.32), -1.25, (float(cord_index) - 1.0) * 0.38)
+			line.rotation.z = side * 0.22
+			line.material_override = _mat(Color(0.82, 0.80, 0.72))
+			parachute_visual.add_child(line)
 
 func _landing_effect() -> void:
 	if landing_effect_played:
@@ -279,9 +284,15 @@ func _physics_process(delta: float) -> void:
 	if direction.length() > 0.1:
 		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(-direction.x, -direction.z), delta * 10.0)
 	move_and_slide()
+	landing_pose_timer = maxf(landing_pose_timer - delta, 0.0)
 	var move_amount := Vector2(velocity.x, velocity.z).length()
 	var stride := sin(animation_clock * (9.0 if move_amount > 0.5 else 2.0))
-	if drop_active and not parachute_deployed:
+	if landing_pose_timer > 0.0:
+		left_arm.rotation.x = -0.35
+		right_arm.rotation.x = -0.35
+		left_leg.rotation.x = -0.65
+		right_leg.rotation.x = -0.65
+	elif drop_active and not parachute_deployed:
 		left_arm.rotation.x = -0.9
 		right_arm.rotation.x = -0.9
 		left_leg.rotation.x = 0.35
@@ -301,6 +312,7 @@ func _physics_process(delta: float) -> void:
 		parachute_visual.rotation.x = cos(animation_clock * 1.2) * 0.06
 	if drop_active and is_on_floor():
 		_landing_effect()
+		landing_pose_timer = 0.42
 		drop_active = false
 		parachute_deployed = false
 		if parachute_visual != null:
