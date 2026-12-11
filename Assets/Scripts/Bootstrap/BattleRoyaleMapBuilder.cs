@@ -163,32 +163,51 @@ namespace UltimaQueda.Bootstrap
                     new Vector3(Mathf.Min(8f,s.x*0.72f),0.18f,1.45f), industrialAccent);
             }
 
-            // Simple low-cost furniture gives each accessible building a readable interior.
-            Put(PrimitiveType.Cube, name + "_Interior_Back_Wall",
-                p + new Vector3(0f,2.2f,s.z*0.18f),
-                new Vector3(s.x*0.72f,4.4f,0.22f), wallAccent);
-            Put(PrimitiveType.Cube, name + "_Interior_Counter",
-                p + new Vector3(s.x*0.22f,1.1f,s.z*0.18f),
-                new Vector3(Mathf.Min(4f,s.x*0.32f),2.2f,1.2f), trim);
-            Put(PrimitiveType.Cube, name + "_Interior_TableTop",
-                p + new Vector3(-s.x*0.20f,1.4f,s.z*0.18f),
-                new Vector3(2.6f,0.18f,1.8f), roof);
-            for (int leg = 0; leg < 4; leg++)
+            // Keep the center lane clear so the interior remains traversable.
+            if (industrial)
             {
-                float lx = (leg % 2 == 0 ? -1f : 1f) * 1.05f;
-                float lz = (leg < 2 ? -1f : 1f) * 0.65f;
-                Put(PrimitiveType.Cylinder, name + "_Table_Leg_" + leg,
-                    p + new Vector3(-s.x*0.20f + lx,0.7f,s.z*0.18f + lz),
-                    new Vector3(0.12f,0.7f,0.12f), trim);
+                for (int shelf = 0; shelf < 3; shelf++)
+                {
+                    Put(PrimitiveType.Cube, name + "_Storage_Shelf_" + shelf,
+                        p + new Vector3(s.x*0.30f,1.2f + shelf*1.35f,s.z*0.22f),
+                        new Vector3(2.4f,0.12f,4.2f), trim);
+                }
+                for (int crate = 0; crate < 3; crate++)
+                {
+                    Put(PrimitiveType.Cube, name + "_Storage_Crate_" + crate,
+                        p + new Vector3(-s.x*0.28f,0.85f,-s.z*0.15f + crate*2.2f),
+                        new Vector3(2.0f,1.7f,1.8f), roof);
+                }
+            }
+            else
+            {
+                Put(PrimitiveType.Cube, name + "_Interior_Counter",
+                    p + new Vector3(s.x*0.27f,0.65f,s.z*0.27f),
+                    new Vector3(Mathf.Min(3.8f,s.x*0.30f),1.3f,0.9f), trim);
+                Put(PrimitiveType.Cube, name + "_Interior_TableTop",
+                    p + new Vector3(-s.x*0.22f,1.15f,s.z*0.12f),
+                    new Vector3(2.4f,0.16f,1.5f), roof);
+                for (int leg = 0; leg < 4; leg++)
+                {
+                    float lx = (leg % 2 == 0 ? -0.95f : 0.95f);
+                    float lz = (leg < 2 ? -0.58f : 0.58f);
+                    Put(PrimitiveType.Cylinder, name + "_Table_Leg_" + leg,
+                        p + new Vector3(-s.x*0.22f + lx,0.55f,s.z*0.12f + lz),
+                        new Vector3(0.10f,0.55f,0.10f), trim);
+                }
             }
             if (s.y > 7f)
             {
                 Put(PrimitiveType.Cube, name + "_Interior_Upper_Floor",
-                    p + new Vector3(0f,3.1f,0f),
-                    new Vector3(s.x-1f,0.16f,s.z-1f), roof);
-                Put(PrimitiveType.Cube, name + "_Interior_Stair_Block",
-                    p + new Vector3(-s.x*0.28f,1.5f,0f),
-                    new Vector3(2.2f,3f,3.4f), concrete);
+                    p + new Vector3(0f,3.1f,s.z*0.23f),
+                    new Vector3(s.x-1f,0.16f,s.z*0.48f), roof);
+                // Individual steps form a visible staircase instead of a solid blocking ramp.
+                for (int step = 0; step < 6; step++)
+                {
+                    Put(PrimitiveType.Cube, name + "_Interior_Stair_" + step,
+                        p + new Vector3(-s.x*0.30f,0.25f + step*0.47f,-s.z*0.28f + step*0.62f),
+                        new Vector3(2.0f,0.5f + step*0.02f,0.68f), concrete);
+                }
             }
 
             // Door jambs and a shallow entrance step leave the doorway passable.
