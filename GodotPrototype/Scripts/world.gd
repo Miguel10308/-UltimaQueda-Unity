@@ -346,6 +346,38 @@ func _shrub(pos: Vector3, size: float) -> void:
 	bush.material_override = _material(Color(0.13, 0.20, 0.11), 1.0)
 	add_child(bush)
 
+
+func _street_prop(pos: Vector3, sign_text: String) -> void:
+	var prop := Node3D.new()
+	prop.name = "StreetFurniture"
+	prop.position = pos
+	add_child(prop)
+
+	var bin := MeshInstance3D.new()
+	bin.name = "AbandonedTrashBin"
+	var bin_mesh := CylinderMesh.new()
+	bin_mesh.top_radius = 0.34
+	bin_mesh.bottom_radius = 0.30
+	bin_mesh.height = 0.88
+	bin.mesh = bin_mesh
+	bin.position = Vector3(0, 0.44, 0)
+	bin.material_override = _material(Color(0.20, 0.23, 0.21), 0.95)
+	prop.add_child(bin)
+	_detail(prop, "TrashBinLid", Vector3(0.72, 0.10, 0.72), Vector3(0, 0.91, 0), Color(0.13, 0.15, 0.14))
+
+	var post := MeshInstance3D.new()
+	post.name = "StreetSignPost"
+	var post_mesh := CylinderMesh.new()
+	post_mesh.top_radius = 0.035
+	post_mesh.bottom_radius = 0.05
+	post_mesh.height = 2.35
+	post.mesh = post_mesh
+	post.position = Vector3(1.0, 1.18, 0.0)
+	post.material_override = _material(Color(0.18, 0.19, 0.17), 0.8)
+	prop.add_child(post)
+	_detail(prop, "StreetSignBoard", Vector3(0.72, 0.48, 0.08), Vector3(1.0, 2.05, 0.0), Color(0.26, 0.29, 0.25))
+	_detail(prop, "StreetSignStripe", Vector3(0.54, 0.055, 0.025), Vector3(1.0, 2.05, -0.052), Color(0.62, 0.57, 0.38))
+
 func _build_environment() -> void:
 	var world_env := WorldEnvironment.new()
 	var environment := Environment.new()
@@ -377,6 +409,9 @@ func _build_environment() -> void:
 	_debris_cluster(Vector3(-10.2, 0, -17.0), 1.15)
 	_debris_cluster(Vector3(11.0, 0, 8.0), 0.9)
 	_debris_cluster(Vector3(-24.0, 0, 17.0), 1.3)
+	_street_prop(Vector3(-8.9, 0, -4.0), "RUA")
+	_street_prop(Vector3(8.8, 0, 20.0), "SETOR")
+
 	for shrub_pos in [Vector3(-25, 0, -10), Vector3(-31, 0, 10), Vector3(26, 0, 12), Vector3(31, 0, -27), Vector3(-24, 0, -39), Vector3(24, 0, -39)]:
 		_shrub(shrub_pos, 0.75)
 
