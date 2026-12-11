@@ -42,7 +42,7 @@
 - Arrastar o prefab do personagem para o campo `Character Model Prefab` do componente `GameplayBootstrap`. No runtime, o modelo será instanciado como filho visual do jogador. O objeto raiz mantém `CharacterController`, `ThirdPersonMotor` e `ThirdPersonAnimationDriver`; o modelo filho precisa conter um `Animator`.
 - Criar um Animator Controller com os parâmetros `Speed` (float), `IsGrounded` (bool), `VerticalSpeed` (float) e `Sprint` (bool); conectar clipes compatíveis com o rig importado. O driver apenas fornece os parâmetros, não cria nem inventa clipes.
 - Importar modelos/animações otimizados.
-- `Assets/Scripts/Gameplay/BattleRoyaleMatchSettings.cs` define o alvo de 30 jogadores por partida (`MaxPlayers = 30`) e mínimo de 2 para iniciar. Isso é configuração local de projeto, não habilita multiplayer sozinho.
+- `Assets/Scripts/Gameplay/BattleRoyaleMatchSettings.cs` define até 30 jogadores e mínimo de 1 para iniciar. Inclui os modos Solo (1 por equipe), Duo (2) e Squad (4), com cálculo de quantidade de equipes e validação local do limite. Em partidas Duo/Squad, a última equipe pode ficar incompleta quando o total não for divisível pelo tamanho da equipe. Isso é configuração local, não habilita matchmaking nem multiplayer sozinho; o servidor precisará aplicar as mesmas regras.
 - Implementar autoridade de servidor, matchmaking e sincronização com limite real de 30 jogadores; validar latência, reconexão, consumo de rede e desempenho antes de liberar partidas cheias.
 - Não confiar em dados de administrador enviados pelo cliente; o servidor continua sendo a autoridade.
 
