@@ -4,18 +4,23 @@ using Unity.Netcode;
 namespace UltimaQueda.Networking
 {
     /// <summary>
-    /// Starter network movement: the owning client sends input; the host simulates
-    /// and NetworkTransform replicates the result. Replace capsule prefab with the
-    /// imported soldier prefab after its NetworkObject setup is validated.
+    /// Starter authoritative movement. The owner sends input; the host simulates
+    /// movement and NetworkTransform replicates it to all connected clients.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public sealed class NetworkPlayerMotor : NetworkBehaviour
     {
         [SerializeField] private float moveSpeed = 4.2f;
+        [SerializeField] private float sprintSpeed = 5.5f;
         [SerializeField] private float gravity = -18f;
+        [SerializeField] private float jumpHeight = 1.1f;
+
         private CharacterController controller;
         private Vector2 ownerInput;
         private Vector2 serverInput;
+        private bool ownerSprint;
+        private bool serverSprint;
+        private bool ownerJump;
         private float verticalVelocity;
         private float sendTimer;
 
@@ -26,29 +31,34 @@ namespace UltimaQueda.Networking
 
         public override void OnNetworkSpawn()
         {
-            if (!IsOwner) enabled = false;
+            // The runtime source prefab is hidden; spawned network copies are visible.
+            foreach (var renderer in GetComponentsInChildren<Renderer>(true))
+                renderer.enabled = true;
         }
 
-        public void SetMove(Vector2 input)
-        {
-            ownerInput = Vector2.ClampMagnitude(input, 1f);
-        }
+        public void SetMove(Vector2 input) { ownerInput = Vector2.ClampMagnitude(input, 1f); }
+        public void SetSprint(bool held) { ownerSprint = held; }
+        public void QueueJump() { ownerJump = true; }
 
         private void Update()
         {
             if (!IsSpawned || !IsOwner) return;
             sendTimer += Time.deltaTime;
-            if (sendTimer >= 0.05f)
+            if (sendTimer >= 0.05f || ownerJump)
             {
                 sendTimer = 0f;
-                SubmitInputServerRpc(ownerInput);
+                SubmitInputServerRpc(ownerInput, ownerSprint, ownerJump);
+                ownerJump = false;
             }
         }
 
         [ServerRpc]
-        private void SubmitInputServerRpc(Vector2 input)
+        private void SubmitInputServerRpc(Vector2 input, bool sprint, bool jump)
         {
             serverInput = Vector2.ClampMagnitude(input, 1f);
+            serverSprint = sprint;
+            if (jump && controller != null && controller.isGrounded)
+                verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
         }
 
         private void FixedUpdate()
@@ -60,7 +70,8 @@ namespace UltimaQueda.Networking
             if (direction.sqrMagnitude > 1f) direction.Normalize();
             if (direction.sqrMagnitude > 0.001f)
                 transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
-            controller.Move((direction * moveSpeed + Vector3.up * verticalVelocity) * Time.fixedDeltaTime);
+            float speed = serverSprint ? sprintSpeed : moveSpeed;
+            controller.Move((direction * speed + Vector3.up * verticalVelocity) * Time.fixedDeltaTime);
         }
     }
 }
