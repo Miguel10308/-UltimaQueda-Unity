@@ -141,6 +141,20 @@ func _building(center: Vector3, width: float, depth: float, height: float, wall_
 	_detail(root, "InteriorCabinet", Vector3(1.35, 1.35, 0.48), Vector3(width * 0.25, 0.78, depth * 0.20), Color(0.22, 0.23, 0.21))
 	_detail(root, "CabinetTop", Vector3(1.48, 0.10, 0.55), Vector3(width * 0.25, 1.48, depth * 0.20), Color(0.34, 0.32, 0.27))
 
+	# Prateleira de armazenamento e caixas no interior.
+	var shelf_x := width * 0.36
+	var shelf_z := depth * 0.24
+	for shelf_y in [0.62, 1.28, 1.94]:
+		_detail(root, "InteriorStorageShelf", Vector3(1.55, 0.09, 0.48), Vector3(shelf_x, shelf_y, shelf_z), Color(0.25, 0.23, 0.19))
+	for support_x in [-0.70, 0.70]:
+		_detail(root, "ShelfSupport", Vector3(0.08, 2.05, 0.08), Vector3(shelf_x + support_x, 1.05, shelf_z), Color(0.16, 0.17, 0.15))
+	_detail(root, "StorageCrateA", Vector3(0.52, 0.48, 0.42), Vector3(shelf_x - 0.42, 0.91, shelf_z), Color(0.31, 0.27, 0.19))
+	_detail(root, "StorageCrateB", Vector3(0.58, 0.42, 0.42), Vector3(shelf_x + 0.40, 1.49, shelf_z), Color(0.27, 0.25, 0.20))
+	# Luminárias simples no teto para marcar os espaços internos.
+	for light_x in [-width * 0.24, width * 0.24]:
+		_detail(root, "InteriorCeilingLight", Vector3(0.72, 0.08, 0.34), Vector3(light_x, minf(height - 0.45, 2.9), 0.0), Color(0.62, 0.55, 0.36))
+
+
 
 func _facade_details(parent: Node3D, width: float, depth: float, height: float) -> void:
 	var trim_color := Color(0.24, 0.25, 0.23)
