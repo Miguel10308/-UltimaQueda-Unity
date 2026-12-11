@@ -100,7 +100,9 @@ func _building(center: Vector3, width: float, depth: float, height: float, wall_
 
 	# Faixa inferior e superior da fachada, preservando aberturas das janelas.
 	var lower_height := maxf(0.35, window_y - 0.52)
-	_box(root, "FrontWallLower", Vector3(width, lower_height, wall), Vector3(0, lower_height * 0.5, -depth * 0.5), wall_color)
+	var side_width := (width - door_width) * 0.5
+	_box(root, "FrontWallLowerLeft", Vector3(side_width, lower_height, wall), Vector3(-(door_width + side_width) * 0.5, lower_height * 0.5, -depth * 0.5), wall_color)
+	_box(root, "FrontWallLowerRight", Vector3(side_width, lower_height, wall), Vector3((door_width + side_width) * 0.5, lower_height * 0.5, -depth * 0.5), wall_color)
 	var upper_height := maxf(0.35, height - window_y - 0.52)
 	_box(root, "FrontWallUpper", Vector3(width, upper_height, wall), Vector3(0, window_y + 0.52 + upper_height * 0.5, -depth * 0.5), wall_color)
 
