@@ -31,6 +31,7 @@ namespace UltimaQueda.Bootstrap
             BuildRoadNetwork();
             BuildDowntown();
             BuildIndustrialZone();
+            BuildStreetDetails();
             BuildForest();
             BuildLandingFields();
             BuildLandmarks();
@@ -90,8 +91,16 @@ namespace UltimaQueda.Bootstrap
             float t = 0.45f;
             Put(PrimitiveType.Cube, name + "_Floor", p + new Vector3(0f,0.12f,0f),
                 new Vector3(s.x-0.3f,0.24f,s.z-0.3f), concrete);
-            Put(PrimitiveType.Cube, name + "_Front", p + new Vector3(0f,s.y*0.5f,-s.z*0.5f),
-                new Vector3(s.x,s.y,t), concrete);
+            // Split the front wall to leave a walkable doorway in the center.
+            float sideWidth = (s.x - 2.2f) * 0.5f;
+            Put(PrimitiveType.Cube, name + "_Front_L", p + new Vector3(-(1.1f + sideWidth*0.5f),s.y*0.5f,-s.z*0.5f),
+                new Vector3(sideWidth,s.y,t), concrete);
+            Put(PrimitiveType.Cube, name + "_Front_R", p + new Vector3(1.1f + sideWidth*0.5f,s.y*0.5f,-s.z*0.5f),
+                new Vector3(sideWidth,s.y,t), concrete);
+            Put(PrimitiveType.Cube, name + "_DoorHeader", p + new Vector3(0f,s.y-0.5f,-s.z*0.5f),
+                new Vector3(2.2f,1f,t), concrete);
+            Put(PrimitiveType.Cube, name + "_Door", p + new Vector3(0f,1.1f,-s.z*0.5f-0.05f),
+                new Vector3(1.8f,2.2f,0.12f), roof);
             Put(PrimitiveType.Cube, name + "_Back", p + new Vector3(0f,s.y*0.5f,s.z*0.5f),
                 new Vector3(s.x,s.y,t), concrete);
             Put(PrimitiveType.Cube, name + "_Left", p + new Vector3(-s.x*0.5f,s.y*0.5f,0f),
@@ -115,6 +124,61 @@ namespace UltimaQueda.Bootstrap
                         new Vector3(1.8f,1.2f,0.08f), glass);
                 }
             }
+        }
+
+        private static void BuildStreetDetails()
+        {
+            // Repeated low-cost props add scale and visual landmarks to the blockout.
+            for (int i = 0; i < 8; i++)
+            {
+                float z = -84f + i * 22f;
+                StreetLamp(new Vector3(7f, 0f, z));
+                StreetLamp(new Vector3(-7f, 0f, z));
+            }
+
+            for (int i = 0; i < 5; i++)
+            {
+                float x = -100f + i * 20f;
+                Put(PrimitiveType.Cube, "City_Sidewalk", new Vector3(x,0.12f,20f),
+                    new Vector3(12f,0.24f,2.4f), concrete);
+                Put(PrimitiveType.Cube, "City_Sidewalk_Back", new Vector3(x,0.12f,96f),
+                    new Vector3(12f,0.24f,2.4f), concrete);
+            }
+
+            // Industrial containers and a simple perimeter fence.
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 p = new Vector3(55f + i * 13f, 1.3f, -88f);
+                Put(PrimitiveType.Cube, "Cargo_Container_" + i, p,
+                    new Vector3(11f,2.6f,3.2f), i % 2 == 0 ? roof : concrete);
+            }
+            for (int i = 0; i < 12; i++)
+            {
+                float x = 45f + i * 8f;
+                Put(PrimitiveType.Cube, "Industrial_Fence_Post_" + i,
+                    new Vector3(x,1.2f,-96f), new Vector3(0.18f,2.4f,0.18f), roof);
+            }
+            Put(PrimitiveType.Cube, "Industrial_Fence_Rail",
+                new Vector3(89f,1.5f,-96f), new Vector3(96f,0.14f,0.14f), roof);
+
+            // Small rocks at the forest edge.
+            for (int i = 0; i < 14; i++)
+            {
+                float x = 45f + i * 8f;
+                float z = 18f + Mathf.Sin(i * 0.8f) * 8f;
+                Put(PrimitiveType.Sphere, "Forest_Boulder_" + i,
+                    new Vector3(x,0.7f,z), new Vector3(2.2f,1.4f,1.8f), rock);
+            }
+        }
+
+        private static void StreetLamp(Vector3 p)
+        {
+            Put(PrimitiveType.Cylinder, "Street_Lamp_Pole", p + Vector3.up * 3f,
+                new Vector3(0.16f,3f,0.16f), roof);
+            Put(PrimitiveType.Cube, "Street_Lamp_Arm", p + new Vector3(0.75f,5.8f,0f),
+                new Vector3(1.5f,0.14f,0.14f), roof);
+            Put(PrimitiveType.Sphere, "Street_Lamp_Light", p + new Vector3(1.4f,5.7f,0f),
+                new Vector3(0.45f,0.25f,0.45f), sand);
         }
 
         private static void BuildForest()
