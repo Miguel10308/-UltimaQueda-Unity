@@ -170,7 +170,7 @@ func _build_hud() -> void:
 	var drop_button := _action_button(layer, "INICIAR QUEDA", Vector2(-300, -100))
 	drop_button.custom_minimum_size = Vector2(112, 58)
 	drop_button.size = Vector2(112, 58)
-	drop_button.pressed.connect(Callable(player_controller, "mobile_start_drop"))
+	drop_button.pressed.connect(Callable(self, "_start_drop_from_aircraft"))
 	var chute_button := _action_button(layer, "PARAQUEDAS", Vector2(-180, -100))
 	chute_button.custom_minimum_size = Vector2(112, 58)
 	chute_button.size = Vector2(112, 58)
@@ -179,6 +179,15 @@ func _build_hud() -> void:
 	jump_button.pressed.connect(Callable(player_controller, "mobile_jump"))
 	var break_button := _action_button(layer, "QUEBRAR", Vector2(-100, -100))
 	break_button.pressed.connect(Callable(player_controller, "mobile_break_window"))
+
+
+func _start_drop_from_aircraft() -> void:
+	if player_controller == null or transport_plane == null:
+		return
+	if player_controller.has_method("mobile_start_drop"):
+		player_controller.global_position = transport_plane.to_global(Vector3(0, -0.65, 8.4))
+		player_controller.call("mobile_start_drop")
+
 
 func _action_button(layer: CanvasLayer, caption: String, offset: Vector2) -> Button:
 	var button := Button.new()
