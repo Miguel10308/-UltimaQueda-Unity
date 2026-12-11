@@ -13,6 +13,7 @@
 
 ## 3. Protótipo jogável (scripts iniciais adicionados)
 - `ThirdPersonMotor.cs`: movimento relativo à câmera, corrida e salto.
+- `ThirdPersonAnimationDriver.cs`: envia velocidade horizontal, estado no chão, velocidade vertical e corrida ao Animator do personagem. Não exige nomes de clipes específicos e ignora parâmetros ausentes.
 - `ThirdPersonCamera.cs`: câmera de acompanhamento em terceira pessoa.
 - `MobileJoystick.cs` e `MobileActionButton.cs`: entrada por toque para joystick, corrida e salto.
 - `GameplayBootstrap.cs`: cria um cenário de treino provisório, personagem capsule, câmera e interface touch em runtime.
@@ -21,6 +22,9 @@
 - Movimento, corrida e salto estão no protótipo. A passagem por janela fica para uma subetapa posterior, depois da validação da movimentação.
 
 ## 4. Conteúdo e multiplayer
+- Importar o FBX do soldado em `Assets/Models/Characters/` e manter as pastas de texturas junto dele.
+- No objeto raiz `Player`, manter o `CharacterController` e `ThirdPersonMotor`; colocar o modelo FBX como filho visual, adicionar um `Animator` ao modelo e `ThirdPersonAnimationDriver` ao objeto raiz.
+- Criar um Animator Controller com os parâmetros `Speed` (float), `IsGrounded` (bool), `VerticalSpeed` (float) e `Sprint` (bool); conectar clipes compatíveis com o rig importado. O driver apenas fornece os parâmetros, não cria nem inventa clipes.
 - Importar modelos/animações otimizados.
 - Definir autoridade de servidor e protocolo de sincronização para até 16 jogadores.
 - Não confiar em dados de administrador enviados pelo cliente; o servidor continua sendo a autoridade.
