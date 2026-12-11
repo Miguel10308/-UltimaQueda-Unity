@@ -1,0 +1,23 @@
+name: Package Godot prototype
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "GodotPrototype/**"
+      - ".github/workflows/package-godot.yml"
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Create Godot ZIP
+        run: zip -r UltimaQueda-Godot.zip GodotPrototype
+      - name: Upload ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: UltimaQueda-Godot
+          path: UltimaQueda-Godot.zip
+          retention-days: 30
