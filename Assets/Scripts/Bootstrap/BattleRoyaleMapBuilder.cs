@@ -1,0 +1,213 @@
+using UnityEngine;
+
+namespace UltimaQueda.Bootstrap
+{
+    /// <summary>
+    /// Lightweight 320m x 320m battle-royale map blockout.
+    /// All geometry is placeholder art and should later be replaced by optimized prefabs.
+    /// </summary>
+    public static class BattleRoyaleMapBuilder
+    {
+        private static Transform root;
+        private static Material grass, asphalt, dirt, concrete, roof, glass, bark, leaves, rock, sand;
+
+        public static void Build()
+        {
+            if (GameObject.Find("BattleRoyaleMap") != null) return;
+
+            root = new GameObject("BattleRoyaleMap").transform;
+            grass = Mat("Map_Grass", new Color(0.24f, 0.32f, 0.22f));
+            asphalt = Mat("Road_Asphalt", new Color(0.12f, 0.13f, 0.13f));
+            dirt = Mat("Dirt", new Color(0.35f, 0.29f, 0.20f));
+            concrete = Mat("Concrete", new Color(0.43f, 0.44f, 0.41f));
+            roof = Mat("Roof", new Color(0.19f, 0.21f, 0.20f));
+            glass = Mat("Dark_Glass", new Color(0.12f, 0.19f, 0.22f));
+            bark = Mat("Bark", new Color(0.20f, 0.13f, 0.08f));
+            leaves = Mat("Forest_Leaves", new Color(0.10f, 0.23f, 0.14f));
+            rock = Mat("Rock", new Color(0.32f, 0.34f, 0.32f));
+            sand = Mat("Landing_Field", new Color(0.48f, 0.43f, 0.31f));
+
+            BuildGround();
+            BuildRoadNetwork();
+            BuildDowntown();
+            BuildIndustrialZone();
+            BuildForest();
+            BuildLandingFields();
+            BuildLandmarks();
+            BuildLighting();
+        }
+
+        private static void BuildGround()
+        {
+            Put(PrimitiveType.Plane, "Island_Terrain", new Vector3(0f, -0.15f, 0f),
+                new Vector3(32f, 1f, 32f), grass);
+            // A broad central clearing keeps the first prototype readable.
+            Put(PrimitiveType.Plane, "Central_Clearing", new Vector3(0f, -0.08f, 0f),
+                new Vector3(8f, 1f, 8f), grass);
+        }
+
+        private static void BuildRoadNetwork()
+        {
+            Road("Main_Road_North_South", new Vector3(0f, 0.015f, 0f), new Vector3(9f, 0.08f, 300f));
+            Road("Main_Road_East_West", new Vector3(0f, 0.02f, 0f), new Vector3(300f, 0.08f, 9f));
+            Road("Downtown_Link", new Vector3(-62f, 0.025f, 50f), new Vector3(90f, 0.08f, 7f));
+            Road("Industrial_Link", new Vector3(68f, 0.025f, -48f), new Vector3(95f, 0.08f, 7f));
+            Road("Forest_Dirt_Road", new Vector3(95f, 0.02f, 70f), new Vector3(7f, 0.08f, 100f), dirt);
+        }
+
+        private static void Road(string name, Vector3 pos, Vector3 size, Material material = null)
+        {
+            Put(PrimitiveType.Cube, name, pos, size, material == null ? asphalt : material);
+        }
+
+        private static void BuildDowntown()
+        {
+            Vector3[] positions =
+            {
+                new Vector3(-78f,0f,58f), new Vector3(-52f,0f,58f),
+                new Vector3(-78f,0f,83f), new Vector3(-52f,0f,83f),
+                new Vector3(-92f,0f,30f), new Vector3(-38f,0f,30f)
+            };
+            for (int i = 0; i < positions.Length; i++)
+            {
+                float h = 7f + (i % 3) * 3f;
+                Building("City_Block_" + (i + 1), positions[i],
+                    new Vector3(15f + (i % 2) * 3f, h, 13f), i % 2 == 0);
+            }
+        }
+
+        private static void BuildIndustrialZone()
+        {
+            Building("Warehouse_A", new Vector3(75f,0f,-58f), new Vector3(30f,8f,20f), false);
+            Building("Warehouse_B", new Vector3(112f,0f,-35f), new Vector3(22f,6f,17f), false);
+            Building("Factory_Office", new Vector3(65f,0f,-27f), new Vector3(12f,10f,12f), true);
+            Put(PrimitiveType.Cube, "Loading_Platform", new Vector3(90f,0.35f,-82f),
+                new Vector3(38f,0.7f,5f), concrete);
+        }
+
+        private static void Building(string name, Vector3 p, Vector3 s, bool windows)
+        {
+            float t = 0.45f;
+            Put(PrimitiveType.Cube, name + "_Floor", p + new Vector3(0f,0.12f,0f),
+                new Vector3(s.x-0.3f,0.24f,s.z-0.3f), concrete);
+            Put(PrimitiveType.Cube, name + "_Front", p + new Vector3(0f,s.y*0.5f,-s.z*0.5f),
+                new Vector3(s.x,s.y,t), concrete);
+            Put(PrimitiveType.Cube, name + "_Back", p + new Vector3(0f,s.y*0.5f,s.z*0.5f),
+                new Vector3(s.x,s.y,t), concrete);
+            Put(PrimitiveType.Cube, name + "_Left", p + new Vector3(-s.x*0.5f,s.y*0.5f,0f),
+                new Vector3(t,s.y,s.z), concrete);
+            Put(PrimitiveType.Cube, name + "_Right", p + new Vector3(s.x*0.5f,s.y*0.5f,0f),
+                new Vector3(t,s.y,s.z), concrete);
+            Put(PrimitiveType.Cube, name + "_Roof", p + new Vector3(0f,s.y+0.2f,0f),
+                new Vector3(s.x+0.8f,0.4f,s.z+0.8f), roof);
+
+            // Dark inset panels are visual window markers, not transparent glass.
+            if (windows && s.y > 5f)
+            {
+                for (int floor = 1; floor <= Mathf.FloorToInt(s.y / 3f); floor++)
+                {
+                    float y = floor * 3f;
+                    Put(PrimitiveType.Cube, name + "_Window_L_" + floor,
+                        p + new Vector3(-s.x*0.22f,y,-s.z*0.5f-0.24f),
+                        new Vector3(1.8f,1.2f,0.08f), glass);
+                    Put(PrimitiveType.Cube, name + "_Window_R_" + floor,
+                        p + new Vector3(s.x*0.22f,y,-s.z*0.5f-0.24f),
+                        new Vector3(1.8f,1.2f,0.08f), glass);
+                }
+            }
+        }
+
+        private static void BuildForest()
+        {
+            for (int i = 0; i < 42; i++)
+            {
+                float x = 52f + (i % 7) * 13f + Mathf.Sin(i * 1.7f) * 4f;
+                float z = 28f + (i / 7) * 13f + Mathf.Cos(i * 1.3f) * 4f;
+                Tree(new Vector3(x,0f,z), 0.85f + (i % 4) * 0.12f);
+            }
+            for (int i = 0; i < 18; i++)
+            {
+                float x = -140f + i * 16f;
+                Tree(new Vector3(x,0f,-120f + Mathf.Sin(i) * 9f), 0.9f);
+            }
+        }
+
+        private static void Tree(Vector3 p, float scale)
+        {
+            Put(PrimitiveType.Cylinder, "Tree_Trunk", p + Vector3.up * (2f*scale),
+                new Vector3(0.55f*scale,2f*scale,0.55f*scale), bark);
+            Put(PrimitiveType.Sphere, "Tree_Canopy", p + Vector3.up * (5f*scale),
+                new Vector3(3.4f*scale,5f*scale,3.4f*scale), leaves);
+        }
+
+        private static void BuildLandingFields()
+        {
+            Put(PrimitiveType.Plane, "West_Landing_Field", new Vector3(-112f,-0.04f,-48f),
+                new Vector3(4.5f,1f,4.5f), sand);
+            Put(PrimitiveType.Plane, "South_Landing_Field", new Vector3(30f,-0.035f,-118f),
+                new Vector3(5f,1f,4f), sand);
+            Put(PrimitiveType.Cube, "West_Field_Shed", new Vector3(-112f,1.8f,-75f),
+                new Vector3(9f,3.6f,7f), roof);
+        }
+
+        private static void BuildLandmarks()
+        {
+            Put(PrimitiveType.Cylinder, "Water_Tower_Base", new Vector3(132f,5f,112f),
+                new Vector3(3f,10f,3f), concrete);
+            Put(PrimitiveType.Cylinder, "Water_Tower_Tank", new Vector3(132f,12f,112f),
+                new Vector3(8f,3f,8f), roof);
+            for (int i = 0; i < 10; i++)
+            {
+                float a = i * Mathf.PI * 2f / 10f;
+                Vector3 p = new Vector3(Mathf.Cos(a)*145f,-1f,Mathf.Sin(a)*145f);
+                Put(PrimitiveType.Sphere, "Distant_Hill", p, new Vector3(36f,20f,36f), grass);
+            }
+            for (int i = 0; i < 12; i++)
+            {
+                Vector3 p = new Vector3(-145f + i*25f,0f,112f + Mathf.Sin(i*1.2f)*12f);
+                Put(PrimitiveType.Sphere, "Rock_Outcrop", p + Vector3.up, new Vector3(5f,3f,4f), rock);
+            }
+        }
+
+        private static void BuildLighting()
+        {
+            RenderSettings.ambientLight = new Color(0.48f,0.50f,0.46f);
+            RenderSettings.fog = true;
+            RenderSettings.fogColor = new Color(0.62f,0.67f,0.62f);
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogStartDistance = 150f;
+            RenderSettings.fogEndDistance = 290f;
+            GameObject sunObject = new GameObject("Map_Sun");
+            sunObject.transform.SetParent(root, true);
+            Light sun = sunObject.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.intensity = 1.05f;
+            sunObject.transform.rotation = Quaternion.Euler(48f,-32f,0f);
+        }
+
+        private static Material Mat(string name, Color color)
+        {
+            Shader shader = Shader.Find("Standard");
+            if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null)
+            {
+                Debug.LogError("No compatible shader found for " + name);
+                return null;
+            }
+            return new Material(shader) { name = name, color = color };
+        }
+
+        private static GameObject Put(PrimitiveType type, string name, Vector3 pos, Vector3 scale, Material mat)
+        {
+            GameObject go = GameObject.CreatePrimitive(type);
+            go.name = name;
+            go.transform.position = pos;
+            go.transform.localScale = scale;
+            go.transform.SetParent(root, true);
+            go.isStatic = true;
+            Renderer r = go.GetComponent<Renderer>();
+            if (r != null && mat != null) r.sharedMaterial = mat;
+            return go;
+        }
+    }
+}
