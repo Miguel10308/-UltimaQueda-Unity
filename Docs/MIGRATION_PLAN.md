@@ -17,7 +17,7 @@
 - `Assets/Editor/SoldierFbxSetup.cs`: ferramenta do Editor para configurar o FBX como Humanoid e importar materiais. Não exige nomes de clipes específicos e ignora parâmetros ausentes.
 - `ThirdPersonCamera.cs`: câmera de acompanhamento em terceira pessoa.
 - `MobileJoystick.cs` e `MobileActionButton.cs`: entrada por toque para joystick, corrida e salto.
-- `GameplayBootstrap.cs`: cria um cenário de treino provisório, personagem capsule, câmera e interface touch em runtime.
+- `GameplayBootstrap.cs`: cria um cenário de treino provisório, câmera e interface touch em runtime. O campo `Character Model Prefab` recebe o prefab 3D real no Inspector; não cria mais uma cápsula como personagem de substituição. O prefab deve ter um `Animator` e ficar alinhado ao pivô do jogador.
 - Para experimentar: crie uma cena chamada `Gameplay`, adicione um GameObject vazio chamado `GameplayBootstrap` e anexe o script `UltimaQueda.Bootstrap.GameplayBootstrap`. Adicione essa cena às Build Settings para Android.
 - Esta entrega contém os scripts-base; a cena ainda precisa ser montada/importada e testada no Unity Editor.
 - Movimento, corrida e salto estão no protótipo. A passagem por janela fica para uma subetapa posterior, depois da validação da movimentação.
@@ -26,7 +26,7 @@
 - Importar o FBX do soldado em `Assets/Models/Characters/` e manter as pastas de texturas junto dele.
 - Colocar o FBX extraído em `Assets/Models/Characters/` (preservando as pastas de texturas).
 - No Unity Editor, executar `Ultima Queda > Preparar FBX do Soldado`; o utilitário `Assets/Editor/SoldierFbxSetup.cs` configura o primeiro FBX encontrado como Humanoid e importa materiais. Conferir a aba Rig e o Avatar depois da reimportação.
-- No objeto raiz `Player`, manter o `CharacterController` e `ThirdPersonMotor`; colocar o modelo FBX como filho visual, adicionar um `Animator` ao modelo e `ThirdPersonAnimationDriver` ao objeto raiz.
+- Arrastar o prefab do personagem para o campo `Character Model Prefab` do componente `GameplayBootstrap`. No runtime, o modelo será instanciado como filho visual do jogador. O objeto raiz mantém `CharacterController`, `ThirdPersonMotor` e `ThirdPersonAnimationDriver`; o modelo filho precisa conter um `Animator`.
 - Criar um Animator Controller com os parâmetros `Speed` (float), `IsGrounded` (bool), `VerticalSpeed` (float) e `Sprint` (bool); conectar clipes compatíveis com o rig importado. O driver apenas fornece os parâmetros, não cria nem inventa clipes.
 - Importar modelos/animações otimizados.
 - Definir autoridade de servidor e protocolo de sincronização para até 16 jogadores.
