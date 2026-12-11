@@ -435,6 +435,17 @@ func _drain_grate(pos: Vector3, rotation_y: float) -> void:
 		_detail(grate, "DrainSlot", Vector3(0.045, 0.018, 0.40), Vector3(-0.45 + float(i) * 0.15, 0.025, 0), Color(0.055, 0.06, 0.055))
 
 
+func _crosswalk(pos: Vector3, rotation_y: float) -> void:
+	var crossing := Node3D.new()
+	crossing.name = "FadedPedestrianCrossing"
+	crossing.position = pos
+	crossing.rotation_degrees.y = rotation_y
+	add_child(crossing)
+	var paint := Color(0.62, 0.60, 0.51)
+	for i in range(7):
+		_detail(crossing, "CrosswalkStripe", Vector3(0.72, 0.018, 2.4), Vector3(-2.52 + float(i) * 0.84, 0.025, 0), paint)
+
+
 func _road_damage(pos: Vector3, scale_factor: float) -> void:
 	var patch := Node3D.new()
 	patch.name = "CrackedRoadPatch"
@@ -580,6 +591,8 @@ func _build_environment() -> void:
 	_drain_grate(Vector3(6.0, 0.10, 37.0), 0.0)
 	_drain_grate(Vector3(-34.0, 0.10, 48.0), 90.0)
 	_debris_cluster(Vector3(44, 0, 35), 0.75)
+	_crosswalk(Vector3(0, 0.06, 46.0), 0.0)
+	_crosswalk(Vector3(0, 0.06, -24.0), 0.0)
 
 	for shrub_pos in [Vector3(-25, 0, -10), Vector3(-31, 0, 10), Vector3(26, 0, 12), Vector3(31, 0, -27), Vector3(-24, 0, -39), Vector3(24, 0, -39)]:
 		_shrub(shrub_pos, 0.75)
