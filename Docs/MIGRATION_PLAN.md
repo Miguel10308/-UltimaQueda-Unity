@@ -23,6 +23,12 @@
 - Esta entrega contém os scripts-base e o gerador do blockout; a cena Gameplay ainda precisa ser criada, receber o componente GameplayBootstrap, ser adicionada às Build Settings e testada no Unity Editor. A revisão pelo GitHub não substitui compilação nem teste em aparelho.
 - Movimento, corrida e salto estão no protótipo. A passagem por janela fica para uma subetapa posterior, depois da validação da movimentação.
 
+## 3.1 Mapa principal Battle Royale (blockout inicial)
+- `Assets/Scripts/Bootstrap/BattleRoyaleMapBuilder.cs` cria um mapa separado de aproximadamente 320 x 320 metros, com centro de estradas, bairro urbano, zona industrial, floresta, campos abertos e pontos de referência.
+- O gerador é independente do mapa de treino. Para experimentar, no `GameplayBootstrap.CreateWorld()`, substitua temporariamente `TrainingMapBuilder.Build();` por `BattleRoyaleMapBuilder.Build();`. Não use os dois geradores juntos na mesma cena.
+- A geometria atual é blockout de protótipo, não arte 3D final. O mapa ainda precisa de modelos otimizados, colisões revisadas, navegação, pontos de spawn e teste de desempenho no Unity/Android.
+- O mapa não foi conectado automaticamente ao GameplayBootstrap para preservar o mapa de treino já existente.
+
 ## 4. Conteúdo e multiplayer
 - Importar o FBX do soldado em `Assets/Models/Characters/` e manter as pastas de texturas junto dele.
 - Colocar o FBX extraído em `Assets/Models/Characters/` (preservando as pastas de texturas).
