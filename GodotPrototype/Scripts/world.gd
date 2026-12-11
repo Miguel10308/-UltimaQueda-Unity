@@ -4,6 +4,7 @@ var player_controller: CharacterBody3D
 var transport_plane: Node3D
 var plane_propellers: Array[Node3D] = []
 var plane_clock := 0.0
+var sprint_enabled := false
 
 func _ready() -> void:
 	_build_environment()
@@ -179,6 +180,17 @@ func _build_hud() -> void:
 	jump_button.pressed.connect(Callable(player_controller, "mobile_jump"))
 	var break_button := _action_button(layer, "QUEBRAR", Vector2(-100, -100))
 	break_button.pressed.connect(Callable(player_controller, "mobile_break_window"))
+	var sprint_button := _action_button(layer, "CORRER: OFF", Vector2(-100, -240))
+	sprint_button.custom_minimum_size = Vector2(112, 58)
+	sprint_button.size = Vector2(112, 58)
+	sprint_button.pressed.connect(Callable(self, "_toggle_mobile_sprint").bind(sprint_button))
+
+
+func _toggle_mobile_sprint(button: Button) -> void:
+	sprint_enabled = not sprint_enabled
+	if player_controller != null and player_controller.has_method("mobile_set_sprint"):
+		player_controller.call("mobile_set_sprint", sprint_enabled)
+	button.text = "CORRER: ON" if sprint_enabled else "CORRER: OFF"
 
 
 func _start_drop_from_aircraft() -> void:
