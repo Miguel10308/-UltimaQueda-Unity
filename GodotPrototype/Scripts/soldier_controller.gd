@@ -113,6 +113,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_try_break_window()
 
+func mobile_jump() -> void:
+	if is_on_floor():
+		velocity.y = JUMP_VELOCITY
+
+func mobile_break_window() -> void:
+	_try_break_window()
+
 func _try_break_window() -> void:
 	if camera == null:
 		return
