@@ -1,5 +1,7 @@
 extends Node3D
 
+var player_controller: CharacterBody3D
+
 func _ready() -> void:
 	_build_environment()
 	_build_player()
@@ -142,11 +144,11 @@ func _build_environment() -> void:
 		_tree(tree_pos)
 
 func _build_player() -> void:
-	var player := CharacterBody3D.new()
-	player.name = "Player"
-	player.position = Vector3(0, 1.0, 5)
-	player.set_script(load("res://Scripts/soldier_controller.gd"))
-	add_child(player)
+	player_controller = CharacterBody3D.new()
+	player_controller.name = "Player"
+	player_controller.position = Vector3(0, 1.0, 5)
+	player_controller.set_script(load("res://Scripts/soldier_controller.gd"))
+	add_child(player_controller)
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
@@ -157,7 +159,21 @@ func _build_hud() -> void:
 	title.add_theme_font_size_override("font_size", 22)
 	layer.add_child(title)
 	var hint := Label.new()
-	hint.text = "Celular: lado esquerdo move • lado direito olha • toque no canto inferior direito pula"
+	hint.text = "Celular: lado esquerdo move • arraste o lado direito para olhar"
 	hint.position = Vector2(24, 54)
 	hint.add_theme_font_size_override("font_size", 15)
 	layer.add_child(hint)
+	var jump_button := _action_button(layer, "PULAR", Vector2(-190, -100))
+	jump_button.pressed.connect(Callable(player_controller, "mobile_jump"))
+	var break_button := _action_button(layer, "QUEBRAR", Vector2(-100, -100))
+	break_button.pressed.connect(Callable(player_controller, "mobile_break_window"))
+
+func _action_button(layer: CanvasLayer, caption: String, offset: Vector2) -> Button:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(82, 58)
+	button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	button.position = offset
+	button.add_theme_font_size_override("font_size", 15)
+	layer.add_child(button)
+	return button
