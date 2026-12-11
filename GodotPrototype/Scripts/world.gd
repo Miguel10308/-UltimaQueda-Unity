@@ -380,6 +380,34 @@ func _street_prop(pos: Vector3) -> void:
 
 
 
+
+func _bench(pos: Vector3, rotation_y: float) -> void:
+	var bench := Node3D.new()
+	bench.name = "AbandonedStreetBench"
+	bench.position = pos
+	bench.rotation_degrees.y = rotation_y
+	add_child(bench)
+	_detail(bench, "BenchSeat", Vector3(1.8, 0.12, 0.48), Vector3(0, 0.55, 0), Color(0.25, 0.22, 0.17))
+	_detail(bench, "BenchBack", Vector3(1.8, 0.62, 0.12), Vector3(0, 0.88, 0.22), Color(0.23, 0.20, 0.16))
+	for side in [-0.68, 0.68]:
+		_detail(bench, "BenchLeg", Vector3(0.10, 0.52, 0.38), Vector3(side, 0.27, 0), Color(0.16, 0.17, 0.15))
+
+
+func _bus_stop(pos: Vector3) -> void:
+	var shelter := Node3D.new()
+	shelter.name = "AbandonedBusStop"
+	shelter.position = pos
+	add_child(shelter)
+	var frame_color := Color(0.18, 0.21, 0.20)
+	for x in [-2.0, 2.0]:
+		for z in [-0.9, 0.9]:
+			_detail(shelter, "ShelterPost", Vector3(0.10, 2.6, 0.10), Vector3(x, 1.3, z), frame_color)
+	_detail(shelter, "ShelterRoof", Vector3(4.4, 0.16, 2.2), Vector3(0, 2.62, 0), Color(0.22, 0.24, 0.22))
+	_detail(shelter, "ShelterBackPanel", Vector3(4.0, 1.75, 0.08), Vector3(0, 1.45, 0.92), Color(0.16, 0.20, 0.19))
+	_detail(shelter, "BusStopSign", Vector3(0.62, 0.78, 0.10), Vector3(-2.25, 2.25, -0.05), Color(0.34, 0.37, 0.30))
+	_bench(Vector3(0, 0, -0.42), 0.0)
+
+
 func _road_damage(pos: Vector3, scale_factor: float) -> void:
 	var patch := Node3D.new()
 	patch.name = "CrackedRoadPatch"
@@ -510,6 +538,14 @@ func _build_environment() -> void:
 	_concrete_barrier(Vector3(4.0, 0, 25.0), -8.0)
 	_street_prop(Vector3(-8.9, 0, -4.0))
 	_street_prop(Vector3(8.8, 0, 20.0))
+	# Pequena praça de transporte no novo setor residencial.
+	_bus_stop(Vector3(25, 0, 58))
+	_bench(Vector3(-25, 0, 58), 90.0)
+	_bench(Vector3(0, 0, 61), 0.0)
+	_shrub(Vector3(-19, 0, 62), 1.0)
+	_shrub(Vector3(19, 0, 62), 1.0)
+	_debris_cluster(Vector3(31, 0, 43), 0.85)
+	_road_damage(Vector3(-34, 0, 48), 0.8)
 
 	for shrub_pos in [Vector3(-25, 0, -10), Vector3(-31, 0, 10), Vector3(26, 0, 12), Vector3(31, 0, -27), Vector3(-24, 0, -39), Vector3(24, 0, -39)]:
 		_shrub(shrub_pos, 0.75)
