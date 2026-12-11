@@ -106,21 +106,66 @@ namespace UltimaQueda.Bootstrap
                 new Vector3(t,s.y,s.z), concrete);
             Put(PrimitiveType.Cube, name + "_Right", p + new Vector3(s.x*0.5f,s.y*0.5f,0f),
                 new Vector3(t,s.y,s.z), concrete);
+            // Facade bands, corner columns and roof edge give each block a finished silhouette.
+            Material trim = Mat(name + "_Trim", new Color(0.29f,0.30f,0.28f));
+            Material facadeAccent = Mat(name + "_Accent", new Color(0.37f,0.34f,0.28f));
+            Put(PrimitiveType.Cube, name + "_Front_Beltline",
+                p + new Vector3(0f,s.y*0.52f,-s.z*0.5f-0.28f),
+                new Vector3(s.x,0.22f,0.16f), trim);
+            Put(PrimitiveType.Cube, name + "_Front_Cornice",
+                p + new Vector3(0f,s.y+0.38f,-s.z*0.5f),
+                new Vector3(s.x+0.7f,0.24f,0.7f), trim);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Put(PrimitiveType.Cube, name + "_Facade_Pillar_" + side,
+                    p + new Vector3(side*(s.x*0.5f-0.45f),s.y*0.5f,-s.z*0.5f-0.27f),
+                    new Vector3(0.42f,s.y,0.18f), facadeAccent);
+            }
             Put(PrimitiveType.Cube, name + "_Roof", p + new Vector3(0f,s.y+0.2f,0f),
-                new Vector3(s.x+0.8f,0.4f,s.z+0.8f), roof);
+                new Vector3(s.x+1.4f,0.45f,s.z+1.4f), roof);
+            Put(PrimitiveType.Cube, name + "_Roof_Parapet_Front",
+                p + new Vector3(0f,s.y+0.75f,-s.z*0.5f),
+                new Vector3(s.x+0.8f,0.55f,0.35f), trim);
+            Put(PrimitiveType.Cube, name + "_Roof_Parapet_Back",
+                p + new Vector3(0f,s.y+0.75f,s.z*0.5f),
+                new Vector3(s.x+0.8f,0.55f,0.35f), trim);
+            Put(PrimitiveType.Cube, name + "_Roof_Parapet_Left",
+                p + new Vector3(-s.x*0.5f,s.y+0.75f,0f),
+                new Vector3(0.35f,0.55f,s.z), trim);
+            Put(PrimitiveType.Cube, name + "_Roof_Parapet_Right",
+                p + new Vector3(s.x*0.5f,s.y+0.75f,0f),
+                new Vector3(0.35f,0.55f,s.z), trim);
+            Put(PrimitiveType.Cube, name + "_Roof_Vent",
+                p + new Vector3(s.x*0.25f,s.y+1.05f,s.z*0.2f),
+                new Vector3(1.2f,0.65f,1f), concrete);
 
-            // Dark inset panels are visual window markers, not transparent glass.
+            // Door jambs and a shallow entrance step leave the doorway passable.
+            Put(PrimitiveType.Cube, name + "_DoorFrame_L",
+                p + new Vector3(-1.18f,1.15f,-s.z*0.5f-0.26f),
+                new Vector3(0.16f,2.3f,0.16f), trim);
+            Put(PrimitiveType.Cube, name + "_DoorFrame_R",
+                p + new Vector3(1.18f,1.15f,-s.z*0.5f-0.26f),
+                new Vector3(0.16f,2.3f,0.16f), trim);
+            Put(PrimitiveType.Cube, name + "_Entrance_Step",
+                p + new Vector3(0f,0.12f,-s.z*0.5f-0.7f),
+                new Vector3(2.8f,0.24f,1.2f), concrete);
+
+            // Dark inset panels with four-piece frames read as windows from a distance.
             if (windows && s.y > 5f)
             {
                 for (int floor = 1; floor <= Mathf.FloorToInt(s.y / 3f); floor++)
                 {
                     float y = floor * 3f;
-                    Put(PrimitiveType.Cube, name + "_Window_L_" + floor,
-                        p + new Vector3(-s.x*0.22f,y,-s.z*0.5f-0.24f),
-                        new Vector3(1.8f,1.2f,0.08f), glass);
-                    Put(PrimitiveType.Cube, name + "_Window_R_" + floor,
-                        p + new Vector3(s.x*0.22f,y,-s.z*0.5f-0.24f),
-                        new Vector3(1.8f,1.2f,0.08f), glass);
+                    WindowFrame(name + "_Window_L_" + floor,
+                        p + new Vector3(-s.x*0.22f,y,-s.z*0.5f-0.24f), trim);
+                    WindowFrame(name + "_Window_R_" + floor,
+                        p + new Vector3(s.x*0.22f,y,-s.z*0.5f-0.24f), trim);
+                    Put(PrimitiveType.Cube, name + "_Window_Glass_L_" + floor,
+                        p + new Vector3(-s.x*0.22f,y,-s.z*0.5f-0.30f),
+                        new Vector3(1.55f,0.95f,0.06f), glass);
+                    Put(PrimitiveType.Cube, name + "_Window_Glass_R_" + floor,
+                        p + new Vector3(s.x*0.22f,y,-s.z*0.5f-0.30f),
+                        new Vector3(1.55f,0.95f,0.06f), glass);
                 }
             }
         }
