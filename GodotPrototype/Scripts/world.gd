@@ -435,6 +435,20 @@ func _drain_grate(pos: Vector3, rotation_y: float) -> void:
 		_detail(grate, "DrainSlot", Vector3(0.045, 0.018, 0.40), Vector3(-0.45 + float(i) * 0.15, 0.025, 0), Color(0.055, 0.06, 0.055))
 
 
+func _bollard(pos: Vector3) -> void:
+	var post := MeshInstance3D.new()
+	post.name = "WornSidewalkBollard"
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.12
+	mesh.bottom_radius = 0.16
+	mesh.height = 0.82
+	post.mesh = mesh
+	post.position = pos + Vector3(0, 0.41, 0)
+	post.material_override = _material(Color(0.24, 0.26, 0.23), 0.9)
+	add_child(post)
+	_detail(self, "BollardReflectiveBand", Vector3(0.22, 0.10, 0.22), pos + Vector3(0, 0.58, 0), Color(0.55, 0.48, 0.34))
+
+
 func _crosswalk(pos: Vector3, rotation_y: float) -> void:
 	var crossing := Node3D.new()
 	crossing.name = "FadedPedestrianCrossing"
@@ -593,6 +607,9 @@ func _build_environment() -> void:
 	_debris_cluster(Vector3(44, 0, 35), 0.75)
 	_crosswalk(Vector3(0, 0.06, 46.0), 0.0)
 	_crosswalk(Vector3(0, 0.06, -24.0), 0.0)
+	for bollard_x in [-5.2, 5.2]:
+		_bollard(Vector3(bollard_x, 0, 44.0))
+		_bollard(Vector3(bollard_x, 0, -26.0))
 
 	for shrub_pos in [Vector3(-25, 0, -10), Vector3(-31, 0, 10), Vector3(26, 0, 12), Vector3(31, 0, -27), Vector3(-24, 0, -39), Vector3(24, 0, -39)]:
 		_shrub(shrub_pos, 0.75)
