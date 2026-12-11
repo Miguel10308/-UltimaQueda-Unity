@@ -29,6 +29,7 @@
 - A geometria atual é blockout de protótipo, não arte 3D final. O mapa ainda precisa de modelos otimizados, colisões revisadas, navegação, pontos de spawn e teste de desempenho no Unity/Android.
 - Detalhamento adicional do blockout: entradas frontais abertas nos prédios, postes de iluminação, calçadas, contêineres industriais, cerca simples e rochas na borda da floresta. Esses elementos continuam sendo primitivas provisórias.
 - Identidade visual inicial das regiões: Vila Aurora, Pátio Ferroviário, Mata do Pinhal, Campo do Sul e Torre da Serra, com placas e marcos próprios. A entrada frontal dos prédios foi mantida livre no blockout.
+- Passagem visual das construções: faixas e pilares de fachada, cornijas, platibandas de telhado, respiros, molduras de janelas, vidros escuros, batentes e degraus de entrada. As portas permanecem sem folha para manter a passagem livre no protótipo. Os detalhes usam primitivas e materiais simples, ainda sem texturas PBR ou modelos finais.
 - O mapa não foi conectado automaticamente ao GameplayBootstrap para preservar o mapa de treino já existente.
 
 ## 4. Conteúdo e multiplayer
