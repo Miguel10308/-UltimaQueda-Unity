@@ -489,15 +489,15 @@ func _build_environment() -> void:
 	sun.shadow_enabled = true
 	add_child(sun)
 
-	_box(self, "Ground", Vector3(120, 1, 120), Vector3(0, -0.55, 0), Color(0.19, 0.25, 0.17))
-	_box(self, "MainRoad", Vector3(12, 0.12, 100), Vector3(0, 0.02, -8), Color(0.12, 0.13, 0.13))
-	for z in range(-52, 40, 8):
+	_box(self, "Ground", Vector3(180, 1, 180), Vector3(0, -0.55, 0), Color(0.19, 0.25, 0.17))
+	_box(self, "MainRoad", Vector3(12, 0.12, 150), Vector3(0, 0.02, -8), Color(0.12, 0.13, 0.13))
+	for z in range(-72, 72, 8):
 		_detail(self, "RoadMarking", Vector3(0.22, 0.025, 3.0), Vector3(0, 0.09, float(z)), Color(0.72, 0.68, 0.48))
-	_box(self, "SidewalkLeft", Vector3(3, 0.25, 100), Vector3(-7.5, 0.08, -8), Color(0.34, 0.34, 0.30))
-	_box(self, "SidewalkRight", Vector3(3, 0.25, 100), Vector3(7.5, 0.08, -8), Color(0.34, 0.34, 0.30))
+	_box(self, "SidewalkLeft", Vector3(3, 0.25, 150), Vector3(-7.5, 0.08, -8), Color(0.34, 0.34, 0.30))
+	_box(self, "SidewalkRight", Vector3(3, 0.25, 150), Vector3(7.5, 0.08, -8), Color(0.34, 0.34, 0.30))
 	# Meio-fio e detalhes quebrados nas bordas das calçadas.
-	_detail(self, "CurbLeft", Vector3(0.22, 0.34, 100), Vector3(-6.0, 0.16, -8), Color(0.27, 0.27, 0.24))
-	_detail(self, "CurbRight", Vector3(0.22, 0.34, 100), Vector3(6.0, 0.16, -8), Color(0.27, 0.27, 0.24))
+	_detail(self, "CurbLeft", Vector3(0.22, 0.34, 150), Vector3(-6.0, 0.16, -8), Color(0.27, 0.27, 0.24))
+	_detail(self, "CurbRight", Vector3(0.22, 0.34, 150), Vector3(6.0, 0.16, -8), Color(0.27, 0.27, 0.24))
 	_abandoned_car(Vector3(11.2, 0, -9), -12.0, Color(0.28, 0.29, 0.25))
 	_abandoned_car(Vector3(-11.0, 0, -34), 18.0, Color(0.32, 0.25, 0.19))
 	_debris_cluster(Vector3(-10.2, 0, -17.0), 1.15)
@@ -514,7 +514,7 @@ func _build_environment() -> void:
 	for shrub_pos in [Vector3(-25, 0, -10), Vector3(-31, 0, 10), Vector3(26, 0, 12), Vector3(31, 0, -27), Vector3(-24, 0, -39), Vector3(24, 0, -39)]:
 		_shrub(shrub_pos, 0.75)
 
-	for lamp_z in [-42.0, -22.0, -2.0, 18.0]:
+	for lamp_z in [-62.0, -42.0, -22.0, -2.0, 18.0, 38.0, 58.0]:
 		_street_lamp(Vector3(-9.4, 0, lamp_z))
 		_street_lamp(Vector3(9.4, 0, lamp_z + 8.0))
 
@@ -522,6 +522,18 @@ func _build_environment() -> void:
 	_building(Vector3(17, 0, -22), 12, 11, 9, Color(0.31, 0.33, 0.32), Color(0.16, 0.17, 0.17))
 	_building(Vector3(-19, 0, 12), 10, 9, 5, Color(0.38, 0.35, 0.29), Color(0.20, 0.18, 0.15))
 	_building(Vector3(19, 0, 14), 13, 10, 6, Color(0.30, 0.31, 0.28), Color(0.18, 0.18, 0.16))
+	# Novo setor residencial alem da avenida principal.
+	_box(self, "CrossStreet", Vector3(112, 0.12, 10), Vector3(0, 0.025, 48), Color(0.115, 0.125, 0.12))
+	_box(self, "CrossStreetSidewalkNorth", Vector3(112, 0.22, 2.4), Vector3(0, 0.08, 54.2), Color(0.32, 0.32, 0.29))
+	_box(self, "CrossStreetSidewalkSouth", Vector3(112, 0.22, 2.4), Vector3(0, 0.08, 41.8), Color(0.32, 0.32, 0.29))
+	for x_mark in range(-52, 56, 8):
+		_detail(self, "CrossStreetMarking", Vector3(3.0, 0.025, 0.20), Vector3(float(x_mark), 0.10, 48), Color(0.68, 0.64, 0.47))
+	_building(Vector3(-49, 0, -20), 12, 11, 6, Color(0.34, 0.32, 0.27), Color(0.19, 0.18, 0.16))
+	_building(Vector3(49, 0, -18), 11, 12, 8, Color(0.29, 0.31, 0.30), Color(0.17, 0.18, 0.17))
+	_building(Vector3(-49, 0, 20), 13, 10, 5, Color(0.37, 0.33, 0.27), Color(0.20, 0.18, 0.15))
+	_building(Vector3(49, 0, 22), 12, 11, 7, Color(0.30, 0.32, 0.29), Color(0.18, 0.19, 0.16))
+	for extra_tree in [Vector3(-60, 0, -42), Vector3(60, 0, -38), Vector3(-60, 0, 42), Vector3(60, 0, 42)]:
+		_tree(extra_tree)
 
 	for i in range(8):
 		var x := float((i % 4) * 7 - 10)
@@ -530,9 +542,9 @@ func _build_environment() -> void:
 	_box(self, "Tower", Vector3(4, 5, 4), Vector3(28, 2, -14), Color(0.31, 0.30, 0.26))
 	_box(self, "Wall", Vector3(16, 2.4, 0.7), Vector3(-13, 0.65, -13), Color(0.25, 0.28, 0.24))
 	# Cercas antigas delimitam a área urbana sem fechar as rotas principais.
-	_fence_line(Vector3(-35, 0, -48), Vector3(-35, 0, 34))
-	_fence_line(Vector3(35, 0, -48), Vector3(35, 0, 34))
-	_fence_line(Vector3(-35, 0, -48), Vector3(35, 0, -48))
+	_fence_line(Vector3(-65, 0, -70), Vector3(-65, 0, 70))
+	_fence_line(Vector3(65, 0, -70), Vector3(65, 0, 70))
+	_fence_line(Vector3(-65, 0, -70), Vector3(65, 0, -70))
 	for tree_pos in [Vector3(-29, 0, -12), Vector3(-30, 0, 5), Vector3(30, 0, 8), Vector3(29, 0, -32), Vector3(-27, 0, -35)]:
 		_tree(tree_pos)
 
