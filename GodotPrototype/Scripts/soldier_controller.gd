@@ -29,6 +29,7 @@ var landing_audio: AudioStreamPlayer3D
 var landing_pose_timer := 0.0
 var animation_player: AnimationPlayer
 var current_motion := ""
+var mobile_sprint_enabled := false
 
 func _ready() -> void:
 	_build_body()
@@ -185,6 +186,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_try_break_window()
 
+func mobile_set_sprint(enabled: bool) -> void:
+	mobile_sprint_enabled = enabled
+
 func mobile_jump() -> void:
 	if is_on_floor():
 		velocity.y = JUMP_VELOCITY
@@ -326,7 +330,7 @@ func _physics_process(delta: float) -> void:
 	var forward := -camera_pivot.global_basis.z
 	var right := camera_pivot.global_basis.x
 	var direction := (right * input.x + forward * -input.y).normalized()
-	var speed := SPRINT_SPEED if Input.is_key_pressed(KEY_SHIFT) else SPEED
+	var speed := SPRINT_SPEED if (Input.is_key_pressed(KEY_SHIFT) or mobile_sprint_enabled) else SPEED
 	velocity.x = direction.x * speed
 	velocity.z = direction.z * speed
 	if direction.length() > 0.1:
