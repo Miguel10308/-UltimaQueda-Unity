@@ -408,6 +408,30 @@ func _bus_stop(pos: Vector3) -> void:
 	_bench(Vector3(0, 0, -0.42), 0.0)
 
 
+
+func _roadside_planter(pos: Vector3, size: Vector3) -> void:
+	var planter := Node3D.new()
+	planter.name = "AbandonedConcretePlanter"
+	planter.position = pos
+	add_child(planter)
+	_box(planter, "PlanterBase", size, Vector3(0, size.y * 0.5, 0), Color(0.29, 0.29, 0.26))
+	var soil := _detail(planter, "PlanterSoil", Vector3(size.x - 0.18, 0.08, size.z - 0.18), Vector3(0, size.y + 0.035, 0), Color(0.16, 0.13, 0.09))
+	for i in range(5):
+		var offset_x := (float(i) - 2.0) * (size.x * 0.13)
+		_shrub(pos + Vector3(offset_x, size.y + 0.08, 0), 0.28 + float(i % 2) * 0.08)
+
+
+func _drain_grate(pos: Vector3, rotation_y: float) -> void:
+	var grate := Node3D.new()
+	grate.name = "RoadDrainGrate"
+	grate.position = pos
+	grate.rotation_degrees.y = rotation_y
+	add_child(grate)
+	_detail(grate, "DrainFrame", Vector3(1.15, 0.035, 0.52), Vector3.ZERO, Color(0.20, 0.22, 0.20))
+	for i in range(7):
+		_detail(grate, "DrainSlot", Vector3(0.045, 0.018, 0.40), Vector3(-0.45 + float(i) * 0.15, 0.025, 0), Color(0.055, 0.06, 0.055))
+
+
 func _road_damage(pos: Vector3, scale_factor: float) -> void:
 	var patch := Node3D.new()
 	patch.name = "CrackedRoadPatch"
@@ -546,6 +570,13 @@ func _build_environment() -> void:
 	_shrub(Vector3(19, 0, 62), 1.0)
 	_debris_cluster(Vector3(31, 0, 43), 0.85)
 	_road_damage(Vector3(-34, 0, 48), 0.8)
+	# Detalhes urbanos adicionais nas esquinas e calçadas.
+	_roadside_planter(Vector3(-24, 0, 54), Vector3(3.2, 0.65, 1.2))
+	_roadside_planter(Vector3(42, 0, 54), Vector3(3.0, 0.65, 1.2))
+	_drain_grate(Vector3(-6.0, 0.10, 12.0), 0.0)
+	_drain_grate(Vector3(6.0, 0.10, 37.0), 0.0)
+	_drain_grate(Vector3(-34.0, 0.10, 48.0), 90.0)
+	_debris_cluster(Vector3(44, 0, 35), 0.75)
 
 	for shrub_pos in [Vector3(-25, 0, -10), Vector3(-31, 0, 10), Vector3(26, 0, 12), Vector3(31, 0, -27), Vector3(-24, 0, -39), Vector3(24, 0, -39)]:
 		_shrub(shrub_pos, 0.75)
