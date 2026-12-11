@@ -9,15 +9,18 @@ namespace UltimaQueda.Bootstrap
     // Protótipo inicial: cria cenário, personagem, câmera e controles móveis em runtime.
     public class GameplayBootstrap : MonoBehaviour
     {
+        [Header("Modelo 3D")]
+        [SerializeField] private GameObject characterModelPrefab;
+
+        private ThirdPersonMotor motor;
+        private Camera gameCamera;
+
         private void Awake()
         {
             CreateWorld();
             CreatePlayer();
             CreateControls();
         }
-
-        private ThirdPersonMotor motor;
-        private Camera gameCamera;
 
         private void CreateWorld()
         {
@@ -35,27 +38,32 @@ namespace UltimaQueda.Bootstrap
 
         private void CreatePlayer()
         {
-            var player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            player.name = "Player";
+            var player = new GameObject("Player");
             player.transform.position = new Vector3(0f, 1.1f, 0f);
-            var capsule = player.GetComponent<CapsuleCollider>();
-            if (capsule != null) Destroy(capsule);
-            // Mantém o pivô do jogador no chão e desloca apenas a malha visual.
-            var sourceMesh = player.GetComponent<MeshFilter>().sharedMesh;
-            var sourceMaterial = player.GetComponent<MeshRenderer>().sharedMaterial;
-            Destroy(player.GetComponent<MeshFilter>());
-            Destroy(player.GetComponent<MeshRenderer>());
-            var visual = new GameObject("Visual", typeof(MeshFilter), typeof(MeshRenderer));
-            visual.transform.SetParent(player.transform, false);
-            visual.transform.localPosition = Vector3.down;
-            visual.GetComponent<MeshFilter>().sharedMesh = sourceMesh;
-            visual.GetComponent<MeshRenderer>().sharedMaterial = sourceMaterial;
 
             var characterController = player.AddComponent<CharacterController>();
             characterController.height = 2f;
             characterController.radius = 0.42f;
-            characterController.center = new Vector3(0f, 0f, 0f);
+            characterController.center = Vector3.zero;
             motor = player.AddComponent<ThirdPersonMotor>();
+            player.AddComponent<ThirdPersonAnimationDriver>();
+
+            if (characterModelPrefab != null)
+            {
+                var visual = Instantiate(characterModelPrefab, player.transform);
+                visual.name = "CharacterVisual";
+                visual.transform.localPosition = Vector3.down;
+                visual.transform.localRotation = Quaternion.identity;
+                visual.transform.localScale = Vector3.one;
+
+                var animator = visual.GetComponentInChildren<Animator>();
+                if (animator == null)
+                    Debug.LogWarning("O modelo 3D foi atribuído, mas não contém Animator. Configure um Animator Controller para habilitar animações.");
+            }
+            else
+            {
+                Debug.LogWarning("Nenhum modelo 3D atribuído em Character Model Prefab. O jogador ficará invisível até um prefab real ser ligado no Inspector.");
+            }
 
             var cameraObject = new GameObject("Main Camera");
             cameraObject.tag = "MainCamera";
