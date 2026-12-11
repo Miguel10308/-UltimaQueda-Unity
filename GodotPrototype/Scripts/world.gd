@@ -154,6 +154,13 @@ func _building(center: Vector3, width: float, depth: float, height: float, wall_
 	for light_x in [-width * 0.24, width * 0.24]:
 		_detail(root, "InteriorCeilingLight", Vector3(0.72, 0.08, 0.34), Vector3(light_x, minf(height - 0.45, 2.9), 0.0), Color(0.62, 0.55, 0.36))
 
+	# Quadro de avisos e papéis envelhecidos na parede do fundo.
+	var board_z := depth * 0.5 - 0.22
+	_detail(root, "InteriorNoticeBoard", Vector3(1.55, 0.92, 0.10), Vector3(-width * 0.22, 1.85, board_z), Color(0.20, 0.18, 0.14))
+	_detail(root, "NoticePaperA", Vector3(0.34, 0.48, 0.025), Vector3(-width * 0.22 - 0.42, 1.86, board_z - 0.07), Color(0.66, 0.61, 0.47))
+	_detail(root, "NoticePaperB", Vector3(0.38, 0.42, 0.025), Vector3(-width * 0.22, 1.82, board_z - 0.07), Color(0.58, 0.59, 0.52))
+	_detail(root, "NoticePaperC", Vector3(0.30, 0.50, 0.025), Vector3(-width * 0.22 + 0.43, 1.84, board_z - 0.07), Color(0.69, 0.57, 0.43))
+
 
 
 func _facade_details(parent: Node3D, width: float, depth: float, height: float) -> void:
