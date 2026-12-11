@@ -41,6 +41,7 @@ func _ready() -> void:
 func _build_animation_system() -> void:
 	animation_player = AnimationPlayer.new()
 	animation_player.name = "SoldierAnimationPlayer"
+	animation_player.root_node = NodePath("..")
 	add_child(animation_player)
 	var library := AnimationLibrary.new()
 	var definitions := {
