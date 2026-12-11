@@ -2,6 +2,7 @@ using UnityEditor;
 using UnityEngine;
 using Unity.Netcode;
 using UltimaQueda.Networking;
+using UltimaQueda.Characters;
 
 namespace UltimaQueda.EditorTools
 {
@@ -14,9 +15,7 @@ namespace UltimaQueda.EditorTools
         {
             if(!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets","Resources");
             var root=new GameObject("NetworkPlayer");
-            var visual=GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            visual.name="TemporaryVisual_ReplaceWithSoldier";visual.transform.SetParent(root.transform,false);visual.transform.localPosition=Vector3.up;
-            Object.DestroyImmediate(visual.GetComponent<CapsuleCollider>());
+            root.AddComponent<ProceduralSoldierVisual>();
             var cc=root.AddComponent<CharacterController>();cc.height=2f;cc.radius=.42f;cc.center=Vector3.up;
             root.AddComponent<NetworkObject>();root.AddComponent<NetworkTransform>();root.AddComponent<NetworkPlayerMotor>();
             PrefabUtility.SaveAsPrefabAsset(root,PrefabPath);Object.DestroyImmediate(root);
