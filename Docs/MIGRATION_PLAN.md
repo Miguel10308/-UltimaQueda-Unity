@@ -32,6 +32,8 @@
 - Passagem visual das construções: faixas e pilares de fachada, cornijas, platibandas de telhado, respiros, molduras de janelas, vidros escuros, batentes e degraus de entrada. As portas permanecem sem folha para manter a passagem livre no protótipo. Os detalhes usam primitivas e materiais simples, ainda sem texturas PBR ou modelos finais.
 - Primeiro passe de interiores: balcão, mesa, parede interna e piso superior simplificado em edifícios maiores. A altura do cabeçalho da entrada foi corrigida para manter uma abertura de porta de tamanho coerente. Esses interiores ainda são blockout e precisam de revisão de colisões e circulação no Unity.
 - O mapa não foi conectado automaticamente ao GameplayBootstrap para preservar o mapa de treino já existente.
+- Revisão adicional do gerador: implementados os métodos de moldura de janela e identificação dos distritos que já eram chamados pelo código; adicionadas placas com nomes das regiões, variações de fachada entre edifícios urbanos e industriais, portas de carga decorativas e toldos baixos. Materiais de acabamento agora são compartilhados para reduzir instâncias duplicadas.
+- Interiores revisados para manter um corredor central mais livre: edifícios industriais recebem prateleiras e caixas, construções urbanas recebem balcão e mesa, e prédios altos usam degraus individuais e um piso superior parcial em vez de um bloco maciço. Ainda é necessário validar colisões, alturas e circulação dentro do Unity Editor.
 
 ## 4. Conteúdo e multiplayer
 - Importar o FBX do soldado em `Assets/Models/Characters/` e manter as pastas de texturas junto dele.
