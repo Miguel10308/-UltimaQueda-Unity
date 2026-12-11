@@ -12,14 +12,24 @@ func _material(color: Color, roughness := 0.9) -> StandardMaterial3D:
 	return mat
 
 func _box(parent: Node3D, name: String, size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
+	var body := StaticBody3D.new()
+	body.name = name + "Body"
+	body.position = pos
+	parent.add_child(body)
+
+	var shape := CollisionShape3D.new()
+	var box_shape := BoxShape3D.new()
+	box_shape.size = size
+	shape.shape = box_shape
+	body.add_child(shape)
+
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	var item := MeshInstance3D.new()
 	item.name = name
 	item.mesh = mesh
-	item.position = pos
 	item.material_override = _material(color)
-	parent.add_child(item)
+	body.add_child(item)
 	return item
 
 func _build_environment() -> void:
