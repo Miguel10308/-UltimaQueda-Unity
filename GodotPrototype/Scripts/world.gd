@@ -172,6 +172,7 @@ func _action_button(layer: CanvasLayer, caption: String, offset: Vector2) -> But
 	var button := Button.new()
 	button.text = caption
 	button.custom_minimum_size = Vector2(82, 58)
+	button.size = Vector2(82, 58)
 	button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	button.position = offset
 	button.add_theme_font_size_override("font_size", 15)
