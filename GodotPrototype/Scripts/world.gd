@@ -8,6 +8,7 @@ var sprint_enabled := false
 var status_label: Label
 var drop_button_ref: Button
 var parachute_button_ref: Button
+var material_cache: Dictionary = {}
 
 func _ready() -> void:
 	_build_environment()
@@ -16,9 +17,13 @@ func _ready() -> void:
 	_build_hud()
 
 func _material(color: Color, roughness := 0.9) -> StandardMaterial3D:
+	var key := color.to_html(true) + "_" + str(roughness)
+	if material_cache.has(key):
+		return material_cache[key]
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
 	mat.roughness = roughness
+	material_cache[key] = mat
 	return mat
 
 func _box(parent: Node3D, name: String, size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
