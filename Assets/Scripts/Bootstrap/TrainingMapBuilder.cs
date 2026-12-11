@@ -3,21 +3,19 @@ using UnityEngine;
 namespace UltimaQueda.Bootstrap
 {
     /// <summary>
-    /// Builds a lightweight training-map blockout at runtime.
-    /// Replace these placeholder meshes with authored environment prefabs later.
+    /// Creates a lightweight training-map blockout. Replace primitives with authored
+    /// environment prefabs when the final art assets are available.
     /// </summary>
     public static class TrainingMapBuilder
     {
-        private static Material groundMat;
-        private static Material pathMat;
-        private static Material trunkMat;
-        private static Material foliageMat;
-        private static Material rockMat;
-        private static Material wallMat;
-        private static Material roofMat;
+        private static Material groundMat, pathMat, trunkMat, foliageMat, rockMat, wallMat, roofMat, darkMat;
+        private static Transform mapRoot;
 
         public static void Build()
         {
+            if (GameObject.Find("TrainingMap") != null) return;
+
+            mapRoot = new GameObject("TrainingMap").transform;
             groundMat = MakeMaterial("Ground", new Color(0.22f, 0.29f, 0.20f));
             pathMat = MakeMaterial("Dirt", new Color(0.34f, 0.29f, 0.21f));
             trunkMat = MakeMaterial("Bark", new Color(0.20f, 0.13f, 0.08f));
@@ -25,10 +23,10 @@ namespace UltimaQueda.Bootstrap
             rockMat = MakeMaterial("Stone", new Color(0.31f, 0.33f, 0.31f));
             wallMat = MakeMaterial("Concrete", new Color(0.39f, 0.40f, 0.36f));
             roofMat = MakeMaterial("Roof", new Color(0.19f, 0.21f, 0.20f));
+            darkMat = MakeMaterial("Interior_Shadow", new Color(0.10f, 0.11f, 0.10f));
 
             CreatePrimitive(PrimitiveType.Plane, "Terrain_Base",
                 new Vector3(0f, -0.12f, 0f), new Vector3(16f, 1f, 16f), groundMat);
-
             CreatePrimitive(PrimitiveType.Cube, "Dirt_Track",
                 new Vector3(0f, -0.045f, 0f), new Vector3(5f, 0.08f, 115f), pathMat);
 
@@ -51,18 +49,42 @@ namespace UltimaQueda.Bootstrap
                 new Vector3(8f, 0.8f, -12f), new Vector3(4f, 1.6f, 1.2f), wallMat);
         }
 
+        // Four separate walls leave a real doorway and an accessible interior.
         private static void CreateBuilding(string name, Vector3 position, Vector3 size)
         {
-            Vector3 center = position + new Vector3(0f, size.y * 0.5f, 0f);
-            CreatePrimitive(PrimitiveType.Cube, name + "_Walls", center, size, wallMat);
-            CreatePrimitive(PrimitiveType.Cube, name + "_Roof",
-                position + new Vector3(0f, size.y + 0.25f, 0f),
-                new Vector3(size.x + 0.7f, 0.5f, size.z + 0.7f), roofMat);
+            float t = 0.35f;
+            float doorWidth = Mathf.Min(1.5f, size.x * 0.28f);
+            float doorHeight = Mathf.Min(2.35f, size.y * 0.68f);
+            float sideWidth = (size.x - doorWidth) * 0.5f;
+            float frontZ = position.z - size.z * 0.5f;
 
-            // A dark inset marks the entrance while keeping the blockout inexpensive.
-            CreatePrimitive(PrimitiveType.Cube, name + "_Door",
-                position + new Vector3(0f, 1.15f, -size.z * 0.501f),
-                new Vector3(1.25f, 2.3f, 0.08f), trunkMat);
+            CreatePrimitive(PrimitiveType.Cube, name + "_Floor",
+                position + new Vector3(0f, 0.08f, 0f),
+                new Vector3(size.x - 0.15f, 0.16f, size.z - 0.15f), darkMat);
+
+            CreatePrimitive(PrimitiveType.Cube, name + "_Front_Left",
+                new Vector3(position.x - (doorWidth + sideWidth) * 0.5f, size.y * 0.5f, frontZ),
+                new Vector3(sideWidth, size.y, t), wallMat);
+            CreatePrimitive(PrimitiveType.Cube, name + "_Front_Right",
+                new Vector3(position.x + (doorWidth + sideWidth) * 0.5f, size.y * 0.5f, frontZ),
+                new Vector3(sideWidth, size.y, t), wallMat);
+            CreatePrimitive(PrimitiveType.Cube, name + "_Door_Header",
+                new Vector3(position.x, doorHeight + (size.y - doorHeight) * 0.5f, frontZ),
+                new Vector3(doorWidth, size.y - doorHeight, t), wallMat);
+
+            CreatePrimitive(PrimitiveType.Cube, name + "_Back",
+                position + new Vector3(0f, size.y * 0.5f, size.z * 0.5f),
+                new Vector3(size.x, size.y, t), wallMat);
+            CreatePrimitive(PrimitiveType.Cube, name + "_Left",
+                position + new Vector3(-size.x * 0.5f, size.y * 0.5f, 0f),
+                new Vector3(t, size.y, size.z), wallMat);
+            CreatePrimitive(PrimitiveType.Cube, name + "_Right",
+                position + new Vector3(size.x * 0.5f, size.y * 0.5f, 0f),
+                new Vector3(t, size.y, size.z), wallMat);
+
+            CreatePrimitive(PrimitiveType.Cube, name + "_Roof",
+                position + new Vector3(0f, size.y + 0.22f, 0f),
+                new Vector3(size.x + 0.7f, 0.44f, size.z + 0.7f), roofMat);
         }
 
         private static void CreateTreeLine()
@@ -73,7 +95,6 @@ namespace UltimaQueda.Bootstrap
                 CreateTree(new Vector3(-58f + Mathf.Sin(i * 1.7f) * 5f, 0f, z), 0.85f + (i % 3) * 0.12f);
                 CreateTree(new Vector3(58f + Mathf.Cos(i * 1.3f) * 5f, 0f, z), 0.9f + (i % 4) * 0.1f);
             }
-
             CreateTree(new Vector3(-34f, 0f, 43f), 1.15f);
             CreateTree(new Vector3(37f, 0f, 48f), 1.1f);
             CreateTree(new Vector3(-39f, 0f, -36f), 1.0f);
@@ -85,7 +106,6 @@ namespace UltimaQueda.Bootstrap
             CreatePrimitive(PrimitiveType.Cylinder, "Tree_Trunk",
                 position + Vector3.up * (2f * scale),
                 new Vector3(0.55f * scale, 2f * scale, 0.55f * scale), trunkMat);
-
             CreatePrimitive(PrimitiveType.Sphere, "Tree_Canopy",
                 position + Vector3.up * (5f * scale),
                 new Vector3(3.2f * scale, 5f * scale, 3.2f * scale), foliageMat);
@@ -100,7 +120,6 @@ namespace UltimaQueda.Bootstrap
                 new Vector3(-43f, 0f, 30f), new Vector3(45f, 0f, -28f),
                 new Vector3(-13f, 0f, -43f), new Vector3(12f, 0f, 44f)
             };
-
             for (int i = 0; i < spots.Length; i++)
             {
                 Vector3 size = new Vector3(2.2f + (i % 3), 1.3f + (i % 2) * 0.5f, 2f + (i % 2));
@@ -130,6 +149,7 @@ namespace UltimaQueda.Bootstrap
             RenderSettings.fogEndDistance = 155f;
 
             GameObject sunObject = new GameObject("Sun");
+            sunObject.transform.SetParent(mapRoot, true);
             Light sun = sunObject.AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.intensity = 1.1f;
@@ -140,9 +160,12 @@ namespace UltimaQueda.Bootstrap
         {
             Shader shader = Shader.Find("Standard");
             if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
-            Material material = new Material(shader);
-            material.name = materialName;
-            material.color = color;
+            if (shader == null)
+            {
+                Debug.LogError("Nenhum shader compatível foi encontrado para o cenário.");
+                return null;
+            }
+            Material material = new Material(shader) { name = materialName, color = color };
             return material;
         }
 
@@ -153,8 +176,9 @@ namespace UltimaQueda.Bootstrap
             instance.name = objectName;
             instance.transform.position = position;
             instance.transform.localScale = scale;
+            instance.transform.SetParent(mapRoot, true);
             Renderer renderer = instance.GetComponent<Renderer>();
-            if (renderer != null) renderer.sharedMaterial = material;
+            if (renderer != null && material != null) renderer.sharedMaterial = material;
             instance.isStatic = true;
             return instance;
         }
