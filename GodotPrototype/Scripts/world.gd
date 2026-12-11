@@ -124,6 +124,7 @@ func _building(center: Vector3, width: float, depth: float, height: float, wall_
 
 	_box(root, "FlatRoof", Vector3(width + 0.35, 0.28, depth + 0.35), Vector3(0, height + 0.14, 0), roof_color)
 	_roof_details(root, width, depth, height, roof_color)
+	_facade_details(root, width, depth, height)
 
 	# Porta e detalhes de fachada.
 	_detail(root, "Door", Vector3(door_width, 2.1, 0.08), Vector3(0, 1.05, -depth * 0.5 - 0.06), Color(0.16, 0.14, 0.11))
@@ -139,6 +140,39 @@ func _building(center: Vector3, width: float, depth: float, height: float, wall_
 			_detail(root, "TableLeg", Vector3(0.10, 0.9, 0.10), Vector3(-width * 0.22 + leg_x, 0.48, 0.25 + leg_z), Color(0.15, 0.14, 0.12))
 	_detail(root, "InteriorCabinet", Vector3(1.35, 1.35, 0.48), Vector3(width * 0.25, 0.78, depth * 0.20), Color(0.22, 0.23, 0.21))
 	_detail(root, "CabinetTop", Vector3(1.48, 0.10, 0.55), Vector3(width * 0.25, 1.48, depth * 0.20), Color(0.34, 0.32, 0.27))
+
+
+func _facade_details(parent: Node3D, width: float, depth: float, height: float) -> void:
+	var trim_color := Color(0.24, 0.25, 0.23)
+	var metal_color := Color(0.18, 0.20, 0.19)
+	var window_y := height * 0.62
+	var count := int(width / 2.2)
+	for i in range(count):
+		var x := -width * 0.5 + 1.1 + float(i) * 2.2
+		if abs(x) > 1.0:
+			# Pequenas unidades externas de ar-condicionado sob algumas janelas.
+			if i % 2 == 0:
+				_detail(parent, "FacadeACUnit", Vector3(0.78, 0.34, 0.38), Vector3(x, window_y - 0.92, -depth * 0.5 - 0.20), metal_color)
+				_detail(parent, "ACVent", Vector3(0.54, 0.035, 0.025), Vector3(x, window_y - 0.90, -depth * 0.405), Color(0.08, 0.09, 0.085))
+				_detail(parent, "ACVentLower", Vector3(0.54, 0.035, 0.025), Vector3(x, window_y - 1.00, -depth * 0.405), Color(0.08, 0.09, 0.085))
+
+	# Tubos de drenagem nos cantos da fachada.
+	for side in [-1.0, 1.0]:
+		var pipe := MeshInstance3D.new()
+		pipe.name = "FacadeDrainPipe"
+		var pipe_mesh := CylinderMesh.new()
+		pipe_mesh.top_radius = 0.045
+		pipe_mesh.bottom_radius = 0.045
+		pipe_mesh.height = height
+		pipe.mesh = pipe_mesh
+		pipe.position = Vector3(side * (width * 0.5 - 0.24), height * 0.5, -depth * 0.5 - 0.22)
+		pipe.material_override = _material(metal_color, 0.72)
+		parent.add_child(pipe)
+
+	# Marquise simples sobre a entrada e luminárias decorativas.
+	_detail(parent, "EntranceCanopy", Vector3(1.8, 0.14, 0.82), Vector3(0, 2.28, -depth * 0.5 - 0.40), trim_color)
+	for side in [-1.0, 1.0]:
+		_detail(parent, "EntranceWallLamp", Vector3(0.16, 0.32, 0.12), Vector3(side * 1.05, 2.0, -depth * 0.5 - 0.22), Color(0.55, 0.48, 0.31))
 
 func _roof_details(parent: Node3D, width: float, depth: float, height: float, roof_color: Color) -> void:
 	var roof_y := height + 0.32
