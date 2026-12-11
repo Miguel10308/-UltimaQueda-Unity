@@ -16,13 +16,11 @@ func _box(parent: Node3D, name: String, size: Vector3, pos: Vector3, color: Colo
 	body.name = name + "Body"
 	body.position = pos
 	parent.add_child(body)
-
 	var shape := CollisionShape3D.new()
 	var box_shape := BoxShape3D.new()
 	box_shape.size = size
 	shape.shape = box_shape
 	body.add_child(shape)
-
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	var item := MeshInstance3D.new()
@@ -32,24 +30,97 @@ func _box(parent: Node3D, name: String, size: Vector3, pos: Vector3, color: Colo
 	body.add_child(item)
 	return item
 
+func _detail(parent: Node3D, name: String, size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var item := MeshInstance3D.new()
+	item.name = name
+	item.mesh = mesh
+	item.position = pos
+	item.material_override = _material(color)
+	parent.add_child(item)
+	return item
+
+func _building(center: Vector3, width: float, depth: float, height: float, wall_color: Color, roof_color: Color) -> void:
+	var root := Node3D.new()
+	root.name = "Building"
+	root.position = center
+	add_child(root)
+	_box(root, "Structure", Vector3(width, height, depth), Vector3(0, height * 0.5, 0), wall_color)
+	_box(root, "FlatRoof", Vector3(width + 0.35, 0.28, depth + 0.35), Vector3(0, height + 0.14, 0), roof_color)
+	var window_color := Color(0.10, 0.16, 0.18)
+	var trim := Color(0.30, 0.29, 0.25)
+	var count := int(width / 2.2)
+	for i in range(count):
+		var x := -width * 0.5 + 1.1 + float(i) * 2.2
+		_detail(root, "WindowGlass", Vector3(0.95, 1.0, 0.06), Vector3(x, height * 0.62, -depth * 0.5 - 0.04), window_color)
+		_detail(root, "WindowFrame", Vector3(1.12, 0.10, 0.10), Vector3(x, height * 0.62 + 0.55, -depth * 0.5 - 0.08), trim)
+		_detail(root, "WindowSill", Vector3(1.12, 0.10, 0.10), Vector3(x, height * 0.62 - 0.55, -depth * 0.5 - 0.08), trim)
+	_detail(root, "Door", Vector3(1.0, 2.1, 0.08), Vector3(0, 1.05, -depth * 0.5 - 0.06), Color(0.16, 0.14, 0.11))
+	for floor_index in range(1, int(height / 3.0)):
+		_detail(root, "ConcreteBand", Vector3(width + 0.08, 0.12, depth + 0.08), Vector3(0, float(floor_index) * 3.0, 0), trim)
+
+func _tree(pos: Vector3) -> void:
+	var trunk := MeshInstance3D.new()
+	var trunk_mesh := CylinderMesh.new()
+	trunk_mesh.top_radius = 0.18
+	trunk_mesh.bottom_radius = 0.25
+	trunk_mesh.height = 2.2
+	trunk.mesh = trunk_mesh
+	trunk.position = pos + Vector3(0, 1.1, 0)
+	trunk.material_override = _material(Color(0.20, 0.15, 0.10))
+	add_child(trunk)
+	var crown := MeshInstance3D.new()
+	var crown_mesh := SphereMesh.new()
+	crown_mesh.radius = 1.15
+	crown_mesh.height = 2.3
+	crown.mesh = crown_mesh
+	crown.position = pos + Vector3(0, 2.65, 0)
+	crown.material_override = _material(Color(0.12, 0.20, 0.11))
+	add_child(crown)
+
 func _build_environment() -> void:
+	var world_env := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_SKY
+	environment.sky = Sky.new()
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.48, 0.52, 0.58)
+	environment.ambient_light_energy = 0.55
+	world_env.environment = environment
+	add_child(world_env)
+
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -32, 0)
 	sun.light_energy = 1.25
+	sun.shadow_enabled = true
 	add_child(sun)
-	var ground := _box(self, "Ground", Vector3(100, 1, 100), Vector3(0, -0.55, 0), Color(0.19, 0.25, 0.17))
-	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	_box(self, "Ground", Vector3(120, 1, 120), Vector3(0, -0.55, 0), Color(0.19, 0.25, 0.17))
+	_box(self, "MainRoad", Vector3(12, 0.12, 100), Vector3(0, 0.02, -8), Color(0.12, 0.13, 0.13))
+	for z in range(-52, 40, 8):
+		_detail(self, "RoadMarking", Vector3(0.22, 0.025, 3.0), Vector3(0, 0.09, float(z)), Color(0.72, 0.68, 0.48))
+	_box(self, "SidewalkLeft", Vector3(3, 0.25, 100), Vector3(-7.5, 0.08, -8), Color(0.34, 0.34, 0.30))
+	_box(self, "SidewalkRight", Vector3(3, 0.25, 100), Vector3(7.5, 0.08, -8), Color(0.34, 0.34, 0.30))
+
+	_building(Vector3(-16, 0, -18), 11, 10, 7, Color(0.34, 0.31, 0.26), Color(0.19, 0.19, 0.17))
+	_building(Vector3(17, 0, -22), 12, 11, 9, Color(0.31, 0.33, 0.32), Color(0.16, 0.17, 0.17))
+	_building(Vector3(-19, 0, 12), 10, 9, 5, Color(0.38, 0.35, 0.29), Color(0.20, 0.18, 0.15))
+	_building(Vector3(19, 0, 14), 13, 10, 6, Color(0.30, 0.31, 0.28), Color(0.18, 0.18, 0.16))
+
 	for i in range(8):
 		var x := float((i % 4) * 7 - 10)
 		var z := float((i / 4) * -8 - 7)
 		_box(self, "TrainingCover", Vector3(3.2, 1.8, 0.8), Vector3(x, 0.4, z), Color(0.27, 0.29, 0.25))
-	_box(self, "Tower", Vector3(4, 5, 4), Vector3(12, 2, -14), Color(0.31, 0.30, 0.26))
+	_box(self, "Tower", Vector3(4, 5, 4), Vector3(28, 2, -14), Color(0.31, 0.30, 0.26))
 	_box(self, "Wall", Vector3(16, 2.4, 0.7), Vector3(-13, 0.65, -13), Color(0.25, 0.28, 0.24))
+	for tree_pos in [Vector3(-29, 0, -12), Vector3(-30, 0, 5), Vector3(30, 0, 8), Vector3(29, 0, -32), Vector3(-27, 0, -35)]:
+		_tree(tree_pos)
 
 func _build_player() -> void:
 	var player := CharacterBody3D.new()
 	player.name = "Player"
-	player.position = Vector3(0, 0.2, 5)
+	player.position = Vector3(0, 1.0, 5)
 	player.set_script(load("res://Scripts/soldier_controller.gd"))
 	add_child(player)
 
