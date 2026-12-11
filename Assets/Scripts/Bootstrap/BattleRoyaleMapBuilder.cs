@@ -98,7 +98,7 @@ namespace UltimaQueda.Bootstrap
                 new Vector3(sideWidth,s.y,t), concrete);
             Put(PrimitiveType.Cube, name + "_Front_R", p + new Vector3(1.1f + sideWidth*0.5f,s.y*0.5f,-s.z*0.5f),
                 new Vector3(sideWidth,s.y,t), concrete);
-            Put(PrimitiveType.Cube, name + "_DoorHeader", p + new Vector3(0f,s.y-0.5f,-s.z*0.5f),
+            Put(PrimitiveType.Cube, name + "_DoorHeader", p + new Vector3(0f,2.5f,-s.z*0.5f),
                 new Vector3(2.2f,1f,t), concrete);
             Put(PrimitiveType.Cube, name + "_Back", p + new Vector3(0f,s.y*0.5f,s.z*0.5f),
                 new Vector3(s.x,s.y,t), concrete);
@@ -138,6 +138,34 @@ namespace UltimaQueda.Bootstrap
             Put(PrimitiveType.Cube, name + "_Roof_Vent",
                 p + new Vector3(s.x*0.25f,s.y+1.05f,s.z*0.2f),
                 new Vector3(1.2f,0.65f,1f), concrete);
+
+            // Simple low-cost furniture gives each accessible building a readable interior.
+            Put(PrimitiveType.Cube, name + "_Interior_Back_Wall",
+                p + new Vector3(0f,2.2f,s.z*0.18f),
+                new Vector3(s.x*0.72f,4.4f,0.22f), facadeAccent);
+            Put(PrimitiveType.Cube, name + "_Interior_Counter",
+                p + new Vector3(s.x*0.22f,1.1f,s.z*0.18f),
+                new Vector3(Mathf.Min(4f,s.x*0.32f),2.2f,1.2f), trim);
+            Put(PrimitiveType.Cube, name + "_Interior_TableTop",
+                p + new Vector3(-s.x*0.20f,1.4f,s.z*0.18f),
+                new Vector3(2.6f,0.18f,1.8f), roof);
+            for (int leg = 0; leg < 4; leg++)
+            {
+                float lx = (leg % 2 == 0 ? -1f : 1f) * 1.05f;
+                float lz = (leg < 2 ? -1f : 1f) * 0.65f;
+                Put(PrimitiveType.Cylinder, name + "_Table_Leg_" + leg,
+                    p + new Vector3(-s.x*0.20f + lx,0.7f,s.z*0.18f + lz),
+                    new Vector3(0.12f,0.7f,0.12f), trim);
+            }
+            if (s.y > 7f)
+            {
+                Put(PrimitiveType.Cube, name + "_Interior_Upper_Floor",
+                    p + new Vector3(0f,3.1f,0f),
+                    new Vector3(s.x-1f,0.16f,s.z-1f), roof);
+                Put(PrimitiveType.Cube, name + "_Interior_Stair_Block",
+                    p + new Vector3(-s.x*0.28f,1.5f,0f),
+                    new Vector3(2.2f,3f,3.4f), concrete);
+            }
 
             // Door jambs and a shallow entrance step leave the doorway passable.
             Put(PrimitiveType.Cube, name + "_DoorFrame_L",
