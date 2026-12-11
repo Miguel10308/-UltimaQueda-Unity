@@ -20,11 +20,18 @@ var parachute_deployed := false
 var drop_elapsed := 0.0
 var landing_effect_played := false
 var parachute_visual: Node3D
+var left_arm: Node3D
+var right_arm: Node3D
+var left_leg: Node3D
+var right_leg: Node3D
+var animation_clock := 0.0
+var landing_audio: AudioStreamPlayer3D
 
 func _ready() -> void:
 	_build_body()
 	_build_camera()
 	_build_collision()
+	_build_landing_audio()
 
 func _build_collision() -> void:
 	var shape := CapsuleShape3D.new()
@@ -67,11 +74,23 @@ func _build_body() -> void:
 	_part(visual, "Backpack", Vector3(0.55, 0.68, 0.25), Vector3(0, 1.28, 0.29), dark)
 	for side in [-1.0, 1.0]:
 		_part(visual, "Shoulder", Vector3(0.28, 0.3, 0.32), Vector3(side * 0.52, 1.42, 0), gear)
-		_part(visual, "Arm", Vector3(0.22, 0.62, 0.25), Vector3(side * 0.55, 1.0, 0), cloth)
-		_part(visual, "Glove", Vector3(0.23, 0.2, 0.25), Vector3(side * 0.55, 0.62, 0), dark)
-		_part(visual, "Thigh", Vector3(0.32, 0.62, 0.34), Vector3(side * 0.21, 0.48, 0), cloth)
-		_part(visual, "KneePad", Vector3(0.29, 0.2, 0.36), Vector3(side * 0.21, 0.24, -0.02), gear)
-		_part(visual, "Boot", Vector3(0.34, 0.2, 0.48), Vector3(side * 0.21, 0.08, -0.07), dark)
+		var arm := Node3D.new()
+		arm.position = Vector3(side * 0.55, 1.3, 0)
+		visual.add_child(arm)
+		_part(arm, "Arm", Vector3(0.22, 0.62, 0.25), Vector3(0, -0.3, 0), cloth)
+		_part(arm, "Glove", Vector3(0.23, 0.2, 0.25), Vector3(0, -0.68, 0), dark)
+		var leg := Node3D.new()
+		leg.position = Vector3(side * 0.21, 0.78, 0)
+		visual.add_child(leg)
+		_part(leg, "Thigh", Vector3(0.32, 0.62, 0.34), Vector3(0, -0.3, 0), cloth)
+		_part(leg, "KneePad", Vector3(0.29, 0.2, 0.36), Vector3(0, -0.54, -0.02), gear)
+		_part(leg, "Boot", Vector3(0.34, 0.2, 0.48), Vector3(0, -0.7, -0.07), dark)
+		if side < 0:
+			left_arm = arm
+			left_leg = leg
+		else:
+			right_arm = arm
+			right_leg = leg
 
 func _build_camera() -> void:
 	camera_pivot = Node3D.new()
@@ -199,6 +218,27 @@ func _landing_effect() -> void:
 	particles.process_material = process
 	add_child(particles)
 	particles.emitting = true
+	if landing_audio != null:
+		landing_audio.play()
+
+func _build_landing_audio() -> void:
+	landing_audio = AudioStreamPlayer3D.new()
+	landing_audio.name = "LandingSound"
+	landing_audio.volume_db = -5.0
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_8_BITS
+	stream.mix_rate = 22050
+	stream.stereo = false
+	var samples := PackedByteArray()
+	for i in range(6600):
+		var t := float(i) / 22050.0
+		var envelope := exp(-t * 10.0)
+		var wave := sin(TAU * (72.0 - 22.0 * t) * t) * envelope
+		var noise := sin(float(i) * 12.9898) * 0.12 * envelope
+		samples.append(clampi(int(128.0 + (wave + noise) * 95.0), 0, 255))
+	stream.data = samples
+	landing_audio.stream = stream
+	add_child(landing_audio)
 
 func _try_break_window() -> void:
 	if camera == null:
@@ -215,6 +255,7 @@ func _try_break_window() -> void:
 		target.break_window()
 
 func _physics_process(delta: float) -> void:
+	animation_clock += delta
 	if drop_active and not is_on_floor():
 		drop_elapsed += delta
 		if parachute_deployed:
@@ -238,6 +279,26 @@ func _physics_process(delta: float) -> void:
 	if direction.length() > 0.1:
 		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(-direction.x, -direction.z), delta * 10.0)
 	move_and_slide()
+	var move_amount := Vector2(velocity.x, velocity.z).length()
+	var stride := sin(animation_clock * (9.0 if move_amount > 0.5 else 2.0))
+	if drop_active and not parachute_deployed:
+		left_arm.rotation.x = -0.9
+		right_arm.rotation.x = -0.9
+		left_leg.rotation.x = 0.35
+		right_leg.rotation.x = -0.35
+	elif parachute_deployed:
+		left_arm.rotation.x = -1.15
+		right_arm.rotation.x = -1.15
+		left_leg.rotation.x = 0.18
+		right_leg.rotation.x = -0.18
+	else:
+		left_arm.rotation.x = stride * 0.45 * minf(move_amount / SPEED, 1.0)
+		right_arm.rotation.x = -stride * 0.45 * minf(move_amount / SPEED, 1.0)
+		left_leg.rotation.x = -stride * 0.55 * minf(move_amount / SPEED, 1.0)
+		right_leg.rotation.x = stride * 0.55 * minf(move_amount / SPEED, 1.0)
+	if parachute_visual != null:
+		parachute_visual.rotation.z = sin(animation_clock * 1.7) * 0.09
+		parachute_visual.rotation.x = cos(animation_clock * 1.2) * 0.06
 	if drop_active and is_on_floor():
 		_landing_effect()
 		drop_active = false
