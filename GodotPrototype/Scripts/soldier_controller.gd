@@ -27,12 +27,56 @@ var right_leg: Node3D
 var animation_clock := 0.0
 var landing_audio: AudioStreamPlayer3D
 var landing_pose_timer := 0.0
+var animation_player: AnimationPlayer
+var current_motion := ""
 
 func _ready() -> void:
 	_build_body()
+	_build_animation_system()
 	_build_camera()
 	_build_collision()
 	_build_landing_audio()
+
+
+func _build_animation_system() -> void:
+	animation_player = AnimationPlayer.new()
+	animation_player.name = "SoldierAnimationPlayer"
+	add_child(animation_player)
+	var library := AnimationLibrary.new()
+	var definitions := {
+		"idle": [1.6, [Vector3(0.02, 0, 0), Vector3(-0.02, 0, 0), Vector3(0.02, 0, 0), Vector3(-0.02, 0, 0)]],
+		"walk": [0.8, [Vector3(0.45, 0, 0), Vector3(-0.45, 0, 0), Vector3(-0.45, 0, 0), Vector3(0.45, 0, 0)]],
+		"run": [0.52, [Vector3(0.8, 0, 0), Vector3(-0.8, 0, 0), Vector3(-0.8, 0, 0), Vector3(0.8, 0, 0)]],
+		"freefall": [1.0, [Vector3(-0.95, 0, -0.18), Vector3(-0.85, 0, 0.18), Vector3(0.3, 0, 0.12), Vector3(-0.3, 0, -0.12)]],
+		"parachute": [1.2, [Vector3(-1.15, 0, -0.12), Vector3(-1.05, 0, 0.12), Vector3(0.18, 0, 0.08), Vector3(-0.18, 0, -0.08)]],
+		"landing": [0.42, [Vector3(-0.35, 0, 0), Vector3(-0.35, 0, 0), Vector3(-0.35, 0, 0), Vector3(-0.35, 0, 0)]]
+	}
+	for motion_name in definitions:
+		var data: Array = definitions[motion_name]
+		var duration: float = data[0]
+		var arm_keys: Array = data[1]
+		var anim := Animation.new()
+		anim.length = duration
+		anim.loop_mode = Animation.LOOP_LINEAR if motion_name in ["idle", "walk", "run", "freefall", "parachute"] else Animation.LOOP_NONE
+		for node_name in ["LeftArmPivot", "RightArmPivot", "LeftLegPivot", "RightLegPivot"]:
+			var track := anim.add_track(Animation.TYPE_VALUE)
+			anim.track_set_path(track, NodePath("SoldierVisual/" + node_name + ":rotation"))
+			anim.value_track_set_update_mode(track, Animation.UPDATE_CONTINUOUS)
+			for key_index in range(4):
+				var value: Vector3 = arm_keys[key_index]
+				if node_name == "RightArmPivot" or node_name == "RightLegPivot":
+					value.x = -value.x
+				if node_name == "LeftLegPivot" or node_name == "RightLegPivot":
+					value.x *= -1.0
+				anim.track_insert_key(track, duration * float(key_index) / 4.0, value)
+		library.add_animation(motion_name, anim)
+	animation_player.add_animation_library("", library)
+
+func _set_motion(motion_name: String) -> void:
+	if animation_player == null or current_motion == motion_name:
+		return
+	current_motion = motion_name
+	animation_player.play(motion_name, 0.12)
 
 func _build_collision() -> void:
 	var shape := CapsuleShape3D.new()
@@ -76,11 +120,13 @@ func _build_body() -> void:
 	for side in [-1.0, 1.0]:
 		_part(visual, "Shoulder", Vector3(0.28, 0.3, 0.32), Vector3(side * 0.52, 1.42, 0), gear)
 		var arm := Node3D.new()
+		arm.name = "LeftArmPivot" if side < 0 else "RightArmPivot"
 		arm.position = Vector3(side * 0.55, 1.3, 0)
 		visual.add_child(arm)
 		_part(arm, "Arm", Vector3(0.22, 0.62, 0.25), Vector3(0, -0.3, 0), cloth)
 		_part(arm, "Glove", Vector3(0.23, 0.2, 0.25), Vector3(0, -0.68, 0), dark)
 		var leg := Node3D.new()
+		leg.name = "LeftLegPivot" if side < 0 else "RightLegPivot"
 		leg.position = Vector3(side * 0.21, 0.78, 0)
 		visual.add_child(leg)
 		_part(leg, "Thigh", Vector3(0.32, 0.62, 0.34), Vector3(0, -0.3, 0), cloth)
@@ -286,27 +332,18 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	landing_pose_timer = maxf(landing_pose_timer - delta, 0.0)
 	var move_amount := Vector2(velocity.x, velocity.z).length()
-	var stride := sin(animation_clock * (9.0 if move_amount > 0.5 else 2.0))
 	if landing_pose_timer > 0.0:
-		left_arm.rotation.x = -0.35
-		right_arm.rotation.x = -0.35
-		left_leg.rotation.x = -0.65
-		right_leg.rotation.x = -0.65
+		_set_motion("landing")
 	elif drop_active and not parachute_deployed:
-		left_arm.rotation.x = -0.9
-		right_arm.rotation.x = -0.9
-		left_leg.rotation.x = 0.35
-		right_leg.rotation.x = -0.35
+		_set_motion("freefall")
 	elif parachute_deployed:
-		left_arm.rotation.x = -1.15
-		right_arm.rotation.x = -1.15
-		left_leg.rotation.x = 0.18
-		right_leg.rotation.x = -0.18
+		_set_motion("parachute")
+	elif move_amount > SPRINT_SPEED * 0.72:
+		_set_motion("run")
+	elif move_amount > 0.5:
+		_set_motion("walk")
 	else:
-		left_arm.rotation.x = stride * 0.45 * minf(move_amount / SPEED, 1.0)
-		right_arm.rotation.x = -stride * 0.45 * minf(move_amount / SPEED, 1.0)
-		left_leg.rotation.x = -stride * 0.55 * minf(move_amount / SPEED, 1.0)
-		right_leg.rotation.x = stride * 0.55 * minf(move_amount / SPEED, 1.0)
+		_set_motion("idle")
 	if parachute_visual != null:
 		parachute_visual.rotation.z = sin(animation_clock * 1.7) * 0.09
 		parachute_visual.rotation.x = cos(animation_clock * 1.2) * 0.06
