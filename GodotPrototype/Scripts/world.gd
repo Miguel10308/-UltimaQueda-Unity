@@ -213,14 +213,38 @@ func _tree(pos: Vector3) -> void:
 	trunk.position = pos + Vector3(0, 1.1, 0)
 	trunk.material_override = _material(Color(0.20, 0.15, 0.10))
 	add_child(trunk)
-	var crown := MeshInstance3D.new()
-	var crown_mesh := SphereMesh.new()
-	crown_mesh.radius = 1.15
-	crown_mesh.height = 2.3
-	crown.mesh = crown_mesh
-	crown.position = pos + Vector3(0, 2.65, 0)
-	crown.material_override = _material(Color(0.12, 0.20, 0.11))
-	add_child(crown)
+	var branch_material := _material(Color(0.17, 0.13, 0.09))
+	for branch_side in [-1.0, 1.0]:
+		var branch := MeshInstance3D.new()
+		branch.name = "TreeBranch"
+		var branch_mesh := CylinderMesh.new()
+		branch_mesh.top_radius = 0.055
+		branch_mesh.bottom_radius = 0.11
+		branch_mesh.height = 1.35
+		branch.mesh = branch_mesh
+		branch.position = pos + Vector3(branch_side * 0.38, 1.95, 0)
+		branch.rotation_degrees.z = branch_side * 32.0
+		branch.material_override = branch_material
+		add_child(branch)
+
+	var leaf_material := _material(Color(0.12, 0.20, 0.11), 1.0)
+	var crown_offsets := [
+		Vector3(0, 2.75, 0),
+		Vector3(-0.62, 2.55, 0.12),
+		Vector3(0.58, 2.62, -0.16),
+		Vector3(0.05, 3.05, 0.38)
+	]
+	var crown_sizes := [1.05, 0.78, 0.82, 0.72]
+	for i in range(crown_offsets.size()):
+		var crown := MeshInstance3D.new()
+		crown.name = "TreeCanopyCluster"
+		var crown_mesh := SphereMesh.new()
+		crown_mesh.radius = crown_sizes[i]
+		crown_mesh.height = crown_sizes[i] * 1.8
+		crown.mesh = crown_mesh
+		crown.position = pos + crown_offsets[i]
+		crown.material_override = leaf_material
+		add_child(crown)
 
 func _street_lamp(pos: Vector3) -> void:
 	var pole := MeshInstance3D.new()
