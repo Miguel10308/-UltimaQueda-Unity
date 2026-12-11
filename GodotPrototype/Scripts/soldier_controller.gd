@@ -105,9 +105,27 @@ func _unhandled_input(event: InputEvent) -> void:
 			yaw -= event.relative.x * LOOK_SENSITIVITY
 			pitch = clamp(pitch - event.relative.y * LOOK_SENSITIVITY, -0.75, 0.35)
 			camera_pivot.rotation = Vector3(pitch, yaw, 0)
-	elif event is InputEventKey and event.pressed and event.keycode == KEY_SPACE:
-		if is_on_floor():
+	elif event is InputEventKey and event.pressed:
+		if event.keycode == KEY_SPACE and is_on_floor():
 			velocity.y = JUMP_VELOCITY
+		elif event.keycode == KEY_F:
+			_try_break_window()
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_try_break_window()
+
+func _try_break_window() -> void:
+	if camera == null:
+		return
+	var from := camera.global_position
+	var to := from + (-camera.global_basis.z * 3.0)
+	var query := PhysicsRayQueryParameters3D.create(from, to)
+	query.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return
+	var target: Object = hit.get("collider")
+	if target != null and target.has_method("break_window"):
+		target.break_window()
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
