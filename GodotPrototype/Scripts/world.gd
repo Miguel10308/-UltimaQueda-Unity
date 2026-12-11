@@ -5,6 +5,7 @@ var transport_plane: Node3D
 var plane_propellers: Array[Node3D] = []
 var plane_clock := 0.0
 var sprint_enabled := false
+var status_label: Label
 
 func _ready() -> void:
 	_build_environment()
@@ -726,6 +727,15 @@ func _build_hud() -> void:
 	hint.position = Vector2(24, 54)
 	hint.add_theme_font_size_override("font_size", 15)
 	layer.add_child(hint)
+	status_label = Label.new()
+	status_label.name = "MatchStatus"
+	status_label.text = "TREINAMENTO • NO SOLO"
+	status_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	status_label.position = Vector2(-330, 20)
+	status_label.size = Vector2(306, 36)
+	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	status_label.add_theme_font_size_override("font_size", 17)
+	layer.add_child(status_label)
 	var drop_button := _action_button(layer, "INICIAR QUEDA", Vector2(-300, -100))
 	drop_button.custom_minimum_size = Vector2(112, 58)
 	drop_button.size = Vector2(112, 58)
@@ -753,6 +763,8 @@ func _toggle_mobile_sprint(button: Button) -> void:
 
 func _start_drop_from_aircraft() -> void:
 	if player_controller == null or transport_plane == null:
+		return
+	if player_controller.drop_active:
 		return
 	if player_controller.has_method("mobile_start_drop"):
 		player_controller.global_position = transport_plane.to_global(Vector3(0, -0.65, 8.4))
@@ -815,6 +827,13 @@ func _build_transport_plane() -> void:
 
 func _process(delta: float) -> void:
 	plane_clock += delta
+	if status_label != null and player_controller != null:
+		if player_controller.drop_active and player_controller.parachute_deployed:
+			status_label.text = "PARAQUEDAS ABERTO"
+		elif player_controller.drop_active:
+			status_label.text = "QUEDA LIVRE"
+		else:
+			status_label.text = "TREINAMENTO • NO SOLO"
 	for prop in plane_propellers:
 		prop.rotation.z += delta * 24.0
 	if transport_plane != null:
