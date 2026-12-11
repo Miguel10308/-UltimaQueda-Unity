@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
+using Unity.Networking.Transport;
 using Unity.Services.Core;
 using Unity.Services.Authentication;
 using Unity.Services.Relay;
@@ -35,7 +36,7 @@ namespace UltimaQueda.Networking
         public void Initialize(GameObject playerPrefab)
         {
             if (initialized) return;
-            networkPlayerPrefab = playerPrefab;
+            networkPlayerPrefab = playerPrefab != null ? playerPrefab : Resources.Load<GameObject>("NetworkPlayer");
             if (networkPlayerPrefab == null)
             {
                 SetStatus("Prefab de rede ausente. Execute Ultima Queda > Criar prefab de rede no Editor.");
