@@ -199,7 +199,8 @@ func mobile_start_drop() -> void:
 	parachute_deployed = false
 	drop_elapsed = 0.0
 	landing_effect_played = false
-	global_position = Vector3(global_position.x, 32.0, global_position.z)
+	if global_position.y < 20.0:
+		global_position.y = 32.0
 	velocity = Vector3(0, -18.0, 0)
 	if parachute_visual != null:
 		parachute_visual.queue_free()
