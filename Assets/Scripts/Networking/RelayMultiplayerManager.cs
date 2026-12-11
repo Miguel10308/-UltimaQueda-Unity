@@ -49,7 +49,6 @@ namespace UltimaQueda.Networking
             networkManager.NetworkConfig.MaxConnectedClients = BattleRoyaleMatchSettings.MaxPlayers;
             networkManager.NetworkConfig.ConnectionApproval = true;
             networkManager.NetworkConfig.PlayerPrefab = networkPlayerPrefab;
-            networkManager.AddNetworkPrefab(networkPlayerPrefab);
             networkManager.ConnectionApprovalCallback = ApproveConnection;
             networkManager.OnClientConnectedCallback += HandleClientConnected;
             initialized = true;
@@ -71,7 +70,12 @@ namespace UltimaQueda.Networking
                 var player = client.PlayerObject.GetComponent<NetworkPlayerMotor>();
                 if (player != null)
                 {
-                    int index = networkManager.ConnectedClientsIds.IndexOf(clientId);
+                    int index = 0;
+                    foreach (ulong connectedId in networkManager.ConnectedClientsIds)
+                    {
+                        if (connectedId == clientId) break;
+                        index++;
+                    }
                     player.SetTeamOnServer(index / BattleRoyaleMatchSettings.GetTeamSize(SelectedMode));
                     if (player.IsOwner) LocalPlayerReady?.Invoke(player);
                 }
