@@ -378,6 +378,51 @@ func _street_prop(pos: Vector3) -> void:
 	_detail(prop, "StreetSignBoard", Vector3(0.72, 0.48, 0.08), Vector3(1.0, 2.05, 0.0), Color(0.26, 0.29, 0.25))
 	_detail(prop, "StreetSignStripe", Vector3(0.54, 0.055, 0.025), Vector3(1.0, 2.05, -0.052), Color(0.62, 0.57, 0.38))
 
+
+func _fence_line(start: Vector3, finish: Vector3) -> void:
+	var delta := finish - start
+	var length := delta.length()
+	if length < 1.0:
+		return
+	var direction_angle := atan2(delta.x, delta.z)
+	var post_count := int(length / 3.0)
+	var metal_color := Color(0.20, 0.23, 0.21)
+	var rail_color := Color(0.24, 0.26, 0.23)
+	for i in range(post_count + 1):
+		var distance := minf(float(i) * 3.0, length)
+		var point := start + delta.normalized() * distance
+		var post := MeshInstance3D.new()
+		post.name = "PerimeterFencePost"
+		var post_mesh := CylinderMesh.new()
+		post_mesh.top_radius = 0.055
+		post_mesh.bottom_radius = 0.075
+		post_mesh.height = 2.4
+		post.mesh = post_mesh
+		post.position = point + Vector3(0, 1.2, 0)
+		post.material_override = _material(metal_color, 0.82)
+		add_child(post)
+	for rail_y in [0.45, 1.25, 2.15]:
+		var rail := MeshInstance3D.new()
+		rail.name = "PerimeterFenceRail"
+		var rail_mesh := BoxMesh.new()
+		rail_mesh.size = Vector3(0.07, 0.07, length)
+		rail.mesh = rail_mesh
+		rail.position = (start + finish) * 0.5 + Vector3(0, rail_y, 0)
+		rail.rotation.y = direction_angle
+		rail.material_override = _material(rail_color, 0.78)
+		add_child(rail)
+	for i in range(1, int(length / 1.2)):
+		var point := start + delta.normalized() * (float(i) * 1.2)
+		var bar := MeshInstance3D.new()
+		bar.name = "FenceVerticalBar"
+		var bar_mesh := BoxMesh.new()
+		bar_mesh.size = Vector3(0.035, 1.65, 0.035)
+		bar.mesh = bar_mesh
+		bar.position = point + Vector3(0, 1.2, 0)
+		bar.material_override = _material(rail_color, 0.8)
+		add_child(bar)
+
+
 func _build_environment() -> void:
 	var world_env := WorldEnvironment.new()
 	var environment := Environment.new()
@@ -430,6 +475,10 @@ func _build_environment() -> void:
 		_box(self, "TrainingCover", Vector3(3.2, 1.8, 0.8), Vector3(x, 0.4, z), Color(0.27, 0.29, 0.25))
 	_box(self, "Tower", Vector3(4, 5, 4), Vector3(28, 2, -14), Color(0.31, 0.30, 0.26))
 	_box(self, "Wall", Vector3(16, 2.4, 0.7), Vector3(-13, 0.65, -13), Color(0.25, 0.28, 0.24))
+	# Cercas antigas delimitam a área urbana sem fechar as rotas principais.
+	_fence_line(Vector3(-35, 0, -48), Vector3(-35, 0, 34))
+	_fence_line(Vector3(35, 0, -48), Vector3(35, 0, 34))
+	_fence_line(Vector3(-35, 0, -48), Vector3(35, 0, -48))
 	for tree_pos in [Vector3(-29, 0, -12), Vector3(-30, 0, 5), Vector3(30, 0, 8), Vector3(29, 0, -32), Vector3(-27, 0, -35)]:
 		_tree(tree_pos)
 
