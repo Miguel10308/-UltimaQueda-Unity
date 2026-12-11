@@ -43,7 +43,10 @@
 - Criar um Animator Controller com os parâmetros `Speed` (float), `IsGrounded` (bool), `VerticalSpeed` (float) e `Sprint` (bool); conectar clipes compatíveis com o rig importado. O driver apenas fornece os parâmetros, não cria nem inventa clipes.
 - Importar modelos/animações otimizados.
 - `Assets/Scripts/Gameplay/BattleRoyaleMatchSettings.cs` define até 30 jogadores e mínimo de 1 para iniciar. Inclui os modos Solo (1 por equipe), Duo (2) e Squad (4), com cálculo de quantidade de equipes e validação local do limite. Em partidas Duo/Squad, a última equipe pode ficar incompleta quando o total não for divisível pelo tamanho da equipe. Isso é configuração local, não habilita matchmaking nem multiplayer sozinho; o servidor precisará aplicar as mesmas regras.
-- Implementar autoridade de servidor, matchmaking e sincronização com limite real de 30 jogadores; validar latência, reconexão, consumo de rede e desempenho antes de liberar partidas cheias.
+- Base inicial de multiplayer adicionada: `Packages/manifest.json` inclui Netcode for GameObjects e Multiplayer Services; `RelayMultiplayerManager.cs` cria salas Relay, gera código de convite, permite entrar por código, sair e limita a conexão a 30 clientes contando o host. `NetworkPlayerMotor.cs` envia controles do dono e deixa o host simular movimento, com replicação pelo NetworkTransform.
+- Para compilar e conectar, o projeto Unity precisa ser vinculado a um projeto Unity Gaming Services no Editor, com Authentication e Relay habilitados. O identificador do projeto UGS não foi inventado nem incluído no repositório. O Relay é um serviço externo e pode ter limites/custos conforme as condições da Unity.
+- Esta primeira camada ainda não é o multiplayer final: o personagem de rede é uma cápsula provisória, o menu de criar/entrar ainda precisa ser ligado à interface do jogo, os controles touch/câmera precisam ser ligados ao jogador de rede, e Duo/Squad ainda não têm formação automática de equipes. O mapa, inventário, combate e estado da partida também não foram sincronizados.
+- Testar primeiro com duas instâncias/aparelhos, depois validar até 30 participantes, reconexão, latência, consumo de rede e desempenho Android antes de liberar partidas cheias.
 - Não confiar em dados de administrador enviados pelo cliente; o servidor continua sendo a autoridade.
 
 ## 5. Modelos 3D e personagens
