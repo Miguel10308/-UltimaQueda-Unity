@@ -31,6 +31,7 @@ var landing_pose_timer := 0.0
 var animation_player: AnimationPlayer
 var current_motion := ""
 var mobile_sprint_enabled := false
+var material_cache: Dictionary = {}
 
 func _ready() -> void:
 	_build_body()
@@ -91,9 +92,13 @@ func _build_collision() -> void:
 	add_child(collider)
 
 func _mat(color: Color) -> StandardMaterial3D:
+	var key := color.to_html(true)
+	if material_cache.has(key):
+		return material_cache[key]
 	var m := StandardMaterial3D.new()
 	m.albedo_color = color
 	m.roughness = 0.85
+	material_cache[key] = m
 	return m
 
 func _part(parent: Node3D, name: String, size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
