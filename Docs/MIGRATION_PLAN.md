@@ -30,6 +30,7 @@
 - Detalhamento adicional do blockout: entradas frontais abertas nos prédios, postes de iluminação, calçadas, contêineres industriais, cerca simples e rochas na borda da floresta. Esses elementos continuam sendo primitivas provisórias.
 - Identidade visual inicial das regiões: Vila Aurora, Pátio Ferroviário, Mata do Pinhal, Campo do Sul e Torre da Serra, com placas e marcos próprios. A entrada frontal dos prédios foi mantida livre no blockout.
 - Passagem visual das construções: faixas e pilares de fachada, cornijas, platibandas de telhado, respiros, molduras de janelas, vidros escuros, batentes e degraus de entrada. As portas permanecem sem folha para manter a passagem livre no protótipo. Os detalhes usam primitivas e materiais simples, ainda sem texturas PBR ou modelos finais.
+- Primeiro passe de interiores: balcão, mesa, parede interna e piso superior simplificado em edifícios maiores. A altura do cabeçalho da entrada foi corrigida para manter uma abertura de porta de tamanho coerente. Esses interiores ainda são blockout e precisam de revisão de colisões e circulação no Unity.
 - O mapa não foi conectado automaticamente ao GameplayBootstrap para preservar o mapa de treino já existente.
 
 ## 4. Conteúdo e multiplayer
