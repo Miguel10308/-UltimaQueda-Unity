@@ -63,14 +63,28 @@ func _breakable_window(parent: Node3D, pos: Vector3) -> void:
 	var mesh := BoxMesh.new()
 	mesh.size = Vector3(0.95, 1.0, 0.06)
 	glass.mesh = mesh
-	glass.material_override = _material(Color(0.12, 0.20, 0.21))
+	var glass_material := StandardMaterial3D.new()
+	glass_material.albedo_color = Color(0.30, 0.43, 0.46, 0.38)
+	glass_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass_material.roughness = 0.18
+	glass_material.metallic = 0.08
+	glass.material_override = glass_material
 	pane.add_child(glass)
+	var frame_material := _material(Color(0.30, 0.29, 0.25))
+	for side in [-1.0, 1.0]:
+		var vertical_frame := MeshInstance3D.new()
+		var vertical_mesh := BoxMesh.new()
+		vertical_mesh.size = Vector3(0.08, 1.08, 0.10)
+		vertical_frame.mesh = vertical_mesh
+		vertical_frame.position.x = side * 0.54
+		vertical_frame.material_override = frame_material
+		pane.add_child(vertical_frame)
 	var frame := MeshInstance3D.new()
 	var frame_mesh := BoxMesh.new()
 	frame_mesh.size = Vector3(1.08, 0.08, 0.10)
 	frame.mesh = frame_mesh
 	frame.position.y = 0.55
-	frame.material_override = _material(Color(0.30, 0.29, 0.25))
+	frame.material_override = frame_material
 	pane.add_child(frame)
 
 func _building(center: Vector3, width: float, depth: float, height: float, wall_color: Color, roof_color: Color) -> void:
