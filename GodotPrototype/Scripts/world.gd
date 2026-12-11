@@ -78,19 +78,65 @@ func _building(center: Vector3, width: float, depth: float, height: float, wall_
 	root.name = "Building"
 	root.position = center
 	add_child(root)
-	_box(root, "Structure", Vector3(width, height, depth), Vector3(0, height * 0.5, 0), wall_color)
-	_box(root, "FlatRoof", Vector3(width + 0.35, 0.28, depth + 0.35), Vector3(0, height + 0.14, 0), roof_color)
-	_roof_details(root, width, depth, height, roof_color)
-	var window_color := Color(0.10, 0.16, 0.18)
-	var trim := Color(0.30, 0.29, 0.25)
+
+	# Estrutura oca: piso, paredes laterais e fundo deixam o interior acessível.
+	var wall := 0.32
+	_box(root, "InteriorFloor", Vector3(width - 0.25, 0.22, depth - 0.25), Vector3(0, 0.12, 0), Color(0.25, 0.25, 0.22))
+	_box(root, "BackWall", Vector3(width, height, wall), Vector3(0, height * 0.5, depth * 0.5), wall_color)
+	_box(root, "LeftWall", Vector3(wall, height, depth), Vector3(-width * 0.5, height * 0.5, 0), wall_color)
+	_box(root, "RightWall", Vector3(wall, height, depth), Vector3(width * 0.5, height * 0.5, 0), wall_color)
+
+	var window_y := height * 0.62
+	var window_width := 0.95
+	var door_width := 1.0
 	var count := int(width / 2.2)
+	var window_positions: Array[float] = []
 	for i in range(count):
 		var x := -width * 0.5 + 1.1 + float(i) * 2.2
-		_breakable_window(root, Vector3(x, height * 0.62, -depth * 0.5 - 0.04))
-		_detail(root, "WindowSill", Vector3(1.12, 0.10, 0.10), Vector3(x, height * 0.62 - 0.55, -depth * 0.5 - 0.08), trim)
-	_detail(root, "Door", Vector3(1.0, 2.1, 0.08), Vector3(0, 1.05, -depth * 0.5 - 0.06), Color(0.16, 0.14, 0.11))
+		if abs(x) > 1.0:
+			window_positions.append(x)
+			_breakable_window(root, Vector3(x, window_y, -depth * 0.5 - 0.04))
+			_detail(root, "WindowSill", Vector3(1.12, 0.10, 0.10), Vector3(x, window_y - 0.55, -depth * 0.5 - 0.08), Color(0.30, 0.29, 0.25))
+
+	# Faixa inferior e superior da fachada, preservando aberturas das janelas.
+	var lower_height := maxf(0.35, window_y - 0.52)
+	_box(root, "FrontWallLower", Vector3(width, lower_height, wall), Vector3(0, lower_height * 0.5, -depth * 0.5), wall_color)
+	var upper_height := maxf(0.35, height - window_y - 0.52)
+	_box(root, "FrontWallUpper", Vector3(width, upper_height, wall), Vector3(0, window_y + 0.52 + upper_height * 0.5, -depth * 0.5), wall_color)
+
+	# Pilares estreitos entre as aberturas e nas extremidades da fachada.
+	var openings: Array[float] = window_positions.duplicate()
+	openings.append(0.0)
+	openings.sort()
+	var previous_edge := -width * 0.5
+	for opening_x in openings:
+		var opening_width := door_width if is_zero_approx(opening_x) else window_width
+		var left_edge := opening_x - opening_width * 0.5
+		var segment_width := left_edge - previous_edge
+		if segment_width > 0.12:
+			_box(root, "FrontWallPier", Vector3(segment_width, height, wall), Vector3(previous_edge + segment_width * 0.5, height * 0.5, -depth * 0.5), wall_color)
+		previous_edge = opening_x + opening_width * 0.5
+	var final_width := width * 0.5 - previous_edge
+	if final_width > 0.12:
+		_box(root, "FrontWallPier", Vector3(final_width, height, wall), Vector3(previous_edge + final_width * 0.5, height * 0.5, -depth * 0.5), wall_color)
+
+	_box(root, "FlatRoof", Vector3(width + 0.35, 0.28, depth + 0.35), Vector3(0, height + 0.14, 0), roof_color)
+	_roof_details(root, width, depth, height, roof_color)
+
+	# Porta e detalhes de fachada.
+	_detail(root, "Door", Vector3(door_width, 2.1, 0.08), Vector3(0, 1.05, -depth * 0.5 - 0.06), Color(0.16, 0.14, 0.11))
+	_detail(root, "DoorHandle", Vector3(0.06, 0.12, 0.06), Vector3(0.34, 1.05, -depth * 0.5 - 0.12), Color(0.62, 0.55, 0.36))
+	_detail(root, "EntranceStep", Vector3(1.5, 0.18, 0.65), Vector3(0, 0.12, -depth * 0.5 - 0.38), Color(0.34, 0.33, 0.29))
 	for floor_index in range(1, int(height / 3.0)):
-		_detail(root, "ConcreteBand", Vector3(width + 0.08, 0.12, depth + 0.08), Vector3(0, float(floor_index) * 3.0, 0), trim)
+		_detail(root, "ConcreteBand", Vector3(width + 0.08, 0.12, depth + 0.08), Vector3(0, float(floor_index) * 3.0, 0), Color(0.30, 0.29, 0.25))
+
+	# Mobiliário simples para dar escala e vida ao interior.
+	_detail(root, "InteriorTableTop", Vector3(1.8, 0.12, 0.9), Vector3(-width * 0.22, 0.95, 0.25), Color(0.20, 0.17, 0.13))
+	for leg_x in [-0.72, 0.72]:
+		for leg_z in [-0.32, 0.32]:
+			_detail(root, "TableLeg", Vector3(0.10, 0.9, 0.10), Vector3(-width * 0.22 + leg_x, 0.48, 0.25 + leg_z), Color(0.15, 0.14, 0.12))
+	_detail(root, "InteriorCabinet", Vector3(1.35, 1.35, 0.48), Vector3(width * 0.25, 0.78, depth * 0.20), Color(0.22, 0.23, 0.21))
+	_detail(root, "CabinetTop", Vector3(1.48, 0.10, 0.55), Vector3(width * 0.25, 1.48, depth * 0.20), Color(0.34, 0.32, 0.27))
 
 func _roof_details(parent: Node3D, width: float, depth: float, height: float, roof_color: Color) -> void:
 	var roof_y := height + 0.32
