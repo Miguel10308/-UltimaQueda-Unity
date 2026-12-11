@@ -405,7 +405,10 @@ func _bus_stop(pos: Vector3) -> void:
 	_detail(shelter, "ShelterRoof", Vector3(4.4, 0.16, 2.2), Vector3(0, 2.62, 0), Color(0.22, 0.24, 0.22))
 	_detail(shelter, "ShelterBackPanel", Vector3(4.0, 1.75, 0.08), Vector3(0, 1.45, 0.92), Color(0.16, 0.20, 0.19))
 	_detail(shelter, "BusStopSign", Vector3(0.62, 0.78, 0.10), Vector3(-2.25, 2.25, -0.05), Color(0.34, 0.37, 0.30))
-	_bench(Vector3(0, 0, -0.42), 0.0)
+	_detail(shelter, "ShelterBenchSeat", Vector3(3.1, 0.14, 0.58), Vector3(0, 0.48, -0.38), Color(0.25, 0.23, 0.19))
+	_detail(shelter, "ShelterBenchBack", Vector3(3.1, 0.62, 0.12), Vector3(0, 0.82, 0.12), Color(0.22, 0.21, 0.18))
+	for x in [-1.25, 1.25]:
+		_detail(shelter, "ShelterBenchLeg", Vector3(0.12, 0.48, 0.12), Vector3(x, 0.24, -0.38), Color(0.12, 0.14, 0.13))
 
 
 
@@ -415,7 +418,7 @@ func _roadside_planter(pos: Vector3, size: Vector3) -> void:
 	planter.position = pos
 	add_child(planter)
 	_box(planter, "PlanterBase", size, Vector3(0, size.y * 0.5, 0), Color(0.29, 0.29, 0.26))
-	var soil := _detail(planter, "PlanterSoil", Vector3(size.x - 0.18, 0.08, size.z - 0.18), Vector3(0, size.y + 0.035, 0), Color(0.16, 0.13, 0.09))
+	_detail(planter, "PlanterSoil", Vector3(size.x - 0.18, 0.08, size.z - 0.18), Vector3(0, size.y + 0.035, 0), Color(0.16, 0.13, 0.09))
 	for i in range(5):
 		var offset_x := (float(i) - 2.0) * (size.x * 0.13)
 		_shrub(pos + Vector3(offset_x, size.y + 0.08, 0), 0.28 + float(i % 2) * 0.08)
