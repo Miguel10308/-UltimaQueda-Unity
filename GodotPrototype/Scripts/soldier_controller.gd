@@ -15,6 +15,11 @@ var move_vector := Vector2.ZERO
 var camera_pivot: Node3D
 var camera: Camera3D
 var visual: Node3D
+var drop_active := false
+var parachute_deployed := false
+var drop_elapsed := 0.0
+var landing_effect_played := false
+var parachute_visual: Node3D
 
 func _ready() -> void:
 	_build_body()
@@ -120,6 +125,81 @@ func mobile_jump() -> void:
 func mobile_break_window() -> void:
 	_try_break_window()
 
+func mobile_start_drop() -> void:
+	if drop_active:
+		return
+	drop_active = true
+	parachute_deployed = false
+	drop_elapsed = 0.0
+	landing_effect_played = false
+	global_position = Vector3(global_position.x, 32.0, global_position.z)
+	velocity = Vector3(0, -18.0, 0)
+	if parachute_visual != null:
+		parachute_visual.queue_free()
+		parachute_visual = null
+
+func mobile_deploy_parachute() -> void:
+	if not drop_active or parachute_deployed:
+		return
+	parachute_deployed = true
+	velocity.y = -5.0
+	_build_parachute()
+
+func _build_parachute() -> void:
+	parachute_visual = Node3D.new()
+	parachute_visual.name = "ParachuteVisual"
+	parachute_visual.position = Vector3(0, 3.4, 0)
+	visual.add_child(parachute_visual)
+	var canopy := MeshInstance3D.new()
+	var canopy_mesh := SphereMesh.new()
+	canopy_mesh.radius = 2.1
+	canopy_mesh.height = 1.15
+	canopy.mesh = canopy_mesh
+	canopy.scale = Vector3(1.0, 0.48, 0.72)
+	var fabric := StandardMaterial3D.new()
+	fabric.albedo_color = Color(0.72, 0.18, 0.10)
+	fabric.roughness = 0.8
+	canopy.material_override = fabric
+	parachute_visual.add_child(canopy)
+	for side in [-1.0, 1.0]:
+		var line := MeshInstance3D.new()
+		var line_mesh := CylinderMesh.new()
+		line_mesh.top_radius = 0.018
+		line_mesh.bottom_radius = 0.018
+		line_mesh.height = 2.5
+		line.mesh = line_mesh
+		line.position = Vector3(side * 0.65, -1.25, 0)
+		line.material_override = _mat(Color(0.82, 0.80, 0.72))
+		parachute_visual.add_child(line)
+
+func _landing_effect() -> void:
+	if landing_effect_played:
+		return
+	landing_effect_played = true
+	var particles := GPUParticles3D.new()
+	particles.name = "LandingDust"
+	particles.position = Vector3(0, 0.15, 0)
+	particles.amount = 24
+	particles.lifetime = 0.7
+	particles.one_shot = true
+	particles.explosiveness = 0.9
+	var particle_mesh := SphereMesh.new()
+	particle_mesh.radius = 0.09
+	particle_mesh.height = 0.18
+	particles.draw_pass_1 = particle_mesh
+	var process := ParticleProcessMaterial.new()
+	process.direction = Vector3(0, 1, 0)
+	process.spread = 55.0
+	process.initial_velocity_min = 1.0
+	process.initial_velocity_max = 3.0
+	process.gravity = Vector3(0, -3.0, 0)
+	process.scale_min = 0.5
+	process.scale_max = 1.5
+	process.color = Color(0.55, 0.49, 0.37, 0.65)
+	particles.process_material = process
+	add_child(particles)
+	particles.emitting = true
+
 func _try_break_window() -> void:
 	if camera == null:
 		return
@@ -135,7 +215,13 @@ func _try_break_window() -> void:
 		target.break_window()
 
 func _physics_process(delta: float) -> void:
-	if not is_on_floor():
+	if drop_active and not is_on_floor():
+		drop_elapsed += delta
+		if parachute_deployed:
+			velocity.y = maxf(velocity.y - gravity * delta * 0.12, -5.0)
+		else:
+			velocity.y = maxf(velocity.y - gravity * delta, -22.0)
+	elif not is_on_floor():
 		velocity.y -= gravity * delta
 	var input := Vector2.ZERO
 	input.x = Input.get_action_strength("ui_right") - Input.get_action_strength("ui_left")
@@ -152,3 +238,10 @@ func _physics_process(delta: float) -> void:
 	if direction.length() > 0.1:
 		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(-direction.x, -direction.z), delta * 10.0)
 	move_and_slide()
+	if drop_active and is_on_floor():
+		_landing_effect()
+		drop_active = false
+		parachute_deployed = false
+		if parachute_visual != null:
+			parachute_visual.queue_free()
+			parachute_visual = null
