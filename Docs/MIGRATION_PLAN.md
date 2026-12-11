@@ -13,7 +13,8 @@
 
 ## 3. Protótipo jogável (scripts iniciais adicionados)
 - `ThirdPersonMotor.cs`: movimento relativo à câmera, corrida e salto.
-- `ThirdPersonAnimationDriver.cs`: envia velocidade horizontal, estado no chão, velocidade vertical e corrida ao Animator do personagem. Não exige nomes de clipes específicos e ignora parâmetros ausentes.
+- `ThirdPersonAnimationDriver.cs`: envia velocidade horizontal, estado no chão, velocidade vertical e corrida ao Animator do personagem.
+- `Assets/Editor/SoldierFbxSetup.cs`: ferramenta do Editor para configurar o FBX como Humanoid e importar materiais. Não exige nomes de clipes específicos e ignora parâmetros ausentes.
 - `ThirdPersonCamera.cs`: câmera de acompanhamento em terceira pessoa.
 - `MobileJoystick.cs` e `MobileActionButton.cs`: entrada por toque para joystick, corrida e salto.
 - `GameplayBootstrap.cs`: cria um cenário de treino provisório, personagem capsule, câmera e interface touch em runtime.
@@ -23,6 +24,8 @@
 
 ## 4. Conteúdo e multiplayer
 - Importar o FBX do soldado em `Assets/Models/Characters/` e manter as pastas de texturas junto dele.
+- Colocar o FBX extraído em `Assets/Models/Characters/` (preservando as pastas de texturas).
+- No Unity Editor, executar `Ultima Queda > Preparar FBX do Soldado`; o utilitário `Assets/Editor/SoldierFbxSetup.cs` configura o primeiro FBX encontrado como Humanoid e importa materiais. Conferir a aba Rig e o Avatar depois da reimportação.
 - No objeto raiz `Player`, manter o `CharacterController` e `ThirdPersonMotor`; colocar o modelo FBX como filho visual, adicionar um `Animator` ao modelo e `ThirdPersonAnimationDriver` ao objeto raiz.
 - Criar um Animator Controller com os parâmetros `Speed` (float), `IsGrounded` (bool), `VerticalSpeed` (float) e `Sprint` (bool); conectar clipes compatíveis com o rig importado. O driver apenas fornece os parâmetros, não cria nem inventa clipes.
 - Importar modelos/animações otimizados.
