@@ -347,7 +347,7 @@ func _shrub(pos: Vector3, size: float) -> void:
 	add_child(bush)
 
 
-func _street_prop(pos: Vector3, sign_text: String) -> void:
+func _street_prop(pos: Vector3) -> void:
 	var prop := Node3D.new()
 	prop.name = "StreetFurniture"
 	prop.position = pos
@@ -409,8 +409,8 @@ func _build_environment() -> void:
 	_debris_cluster(Vector3(-10.2, 0, -17.0), 1.15)
 	_debris_cluster(Vector3(11.0, 0, 8.0), 0.9)
 	_debris_cluster(Vector3(-24.0, 0, 17.0), 1.3)
-	_street_prop(Vector3(-8.9, 0, -4.0), "RUA")
-	_street_prop(Vector3(8.8, 0, 20.0), "SETOR")
+	_street_prop(Vector3(-8.9, 0, -4.0))
+	_street_prop(Vector3(8.8, 0, 20.0))
 
 	for shrub_pos in [Vector3(-25, 0, -10), Vector3(-31, 0, 10), Vector3(26, 0, 12), Vector3(31, 0, -27), Vector3(-24, 0, -39), Vector3(24, 0, -39)]:
 		_shrub(shrub_pos, 0.75)
