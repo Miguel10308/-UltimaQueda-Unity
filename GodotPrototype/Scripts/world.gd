@@ -6,6 +6,8 @@ var plane_propellers: Array[Node3D] = []
 var plane_clock := 0.0
 var sprint_enabled := false
 var status_label: Label
+var drop_button_ref: Button
+var parachute_button_ref: Button
 
 func _ready() -> void:
 	_build_environment()
@@ -736,11 +738,13 @@ func _build_hud() -> void:
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	status_label.add_theme_font_size_override("font_size", 17)
 	layer.add_child(status_label)
-	var drop_button := _action_button(layer, "INICIAR QUEDA", Vector2(-300, -100))
+	drop_button_ref = _action_button(layer, "INICIAR QUEDA", Vector2(-300, -100))
+	var drop_button := drop_button_ref
 	drop_button.custom_minimum_size = Vector2(112, 58)
 	drop_button.size = Vector2(112, 58)
 	drop_button.pressed.connect(Callable(self, "_start_drop_from_aircraft"))
-	var chute_button := _action_button(layer, "PARAQUEDAS", Vector2(-180, -100))
+	parachute_button_ref = _action_button(layer, "PARAQUEDAS", Vector2(-180, -100))
+	var chute_button := parachute_button_ref
 	chute_button.custom_minimum_size = Vector2(112, 58)
 	chute_button.size = Vector2(112, 58)
 	chute_button.pressed.connect(Callable(player_controller, "mobile_deploy_parachute"))
@@ -827,6 +831,11 @@ func _build_transport_plane() -> void:
 
 func _process(delta: float) -> void:
 	plane_clock += delta
+	if player_controller != null:
+		if drop_button_ref != null:
+			drop_button_ref.disabled = player_controller.drop_active
+		if parachute_button_ref != null:
+			parachute_button_ref.disabled = not player_controller.drop_active or player_controller.parachute_deployed
 	if status_label != null and player_controller != null:
 		if player_controller.drop_active and player_controller.parachute_deployed:
 			status_label.text = "PARAQUEDAS ABERTO"
