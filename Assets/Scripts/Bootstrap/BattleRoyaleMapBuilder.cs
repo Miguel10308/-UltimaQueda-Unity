@@ -32,6 +32,7 @@ namespace UltimaQueda.Bootstrap
             BuildDowntown();
             BuildIndustrialZone();
             BuildStreetDetails();
+            BuildDistrictIdentity();
             BuildForest();
             BuildLandingFields();
             BuildLandmarks();
@@ -99,8 +100,6 @@ namespace UltimaQueda.Bootstrap
                 new Vector3(sideWidth,s.y,t), concrete);
             Put(PrimitiveType.Cube, name + "_DoorHeader", p + new Vector3(0f,s.y-0.5f,-s.z*0.5f),
                 new Vector3(2.2f,1f,t), concrete);
-            Put(PrimitiveType.Cube, name + "_Door", p + new Vector3(0f,1.1f,-s.z*0.5f-0.05f),
-                new Vector3(1.8f,2.2f,0.12f), roof);
             Put(PrimitiveType.Cube, name + "_Back", p + new Vector3(0f,s.y*0.5f,s.z*0.5f),
                 new Vector3(s.x,s.y,t), concrete);
             Put(PrimitiveType.Cube, name + "_Left", p + new Vector3(-s.x*0.5f,s.y*0.5f,0f),
