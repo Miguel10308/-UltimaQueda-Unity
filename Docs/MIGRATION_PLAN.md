@@ -28,6 +28,7 @@
 - O gerador é independente do mapa de treino. Para experimentar, no `GameplayBootstrap.CreateWorld()`, substitua temporariamente `TrainingMapBuilder.Build();` por `BattleRoyaleMapBuilder.Build();`. Não use os dois geradores juntos na mesma cena.
 - A geometria atual é blockout de protótipo, não arte 3D final. O mapa ainda precisa de modelos otimizados, colisões revisadas, navegação, pontos de spawn e teste de desempenho no Unity/Android.
 - Detalhamento adicional do blockout: entradas frontais abertas nos prédios, postes de iluminação, calçadas, contêineres industriais, cerca simples e rochas na borda da floresta. Esses elementos continuam sendo primitivas provisórias.
+- Identidade visual inicial das regiões: Vila Aurora, Pátio Ferroviário, Mata do Pinhal, Campo do Sul e Torre da Serra, com placas e marcos próprios. A entrada frontal dos prédios foi mantida livre no blockout.
 - O mapa não foi conectado automaticamente ao GameplayBootstrap para preservar o mapa de treino já existente.
 
 ## 4. Conteúdo e multiplayer
