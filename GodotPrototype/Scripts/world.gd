@@ -80,6 +80,7 @@ func _building(center: Vector3, width: float, depth: float, height: float, wall_
 	add_child(root)
 	_box(root, "Structure", Vector3(width, height, depth), Vector3(0, height * 0.5, 0), wall_color)
 	_box(root, "FlatRoof", Vector3(width + 0.35, 0.28, depth + 0.35), Vector3(0, height + 0.14, 0), roof_color)
+	_roof_details(root, width, depth, height, roof_color)
 	var window_color := Color(0.10, 0.16, 0.18)
 	var trim := Color(0.30, 0.29, 0.25)
 	var count := int(width / 2.2)
@@ -90,6 +91,35 @@ func _building(center: Vector3, width: float, depth: float, height: float, wall_
 	_detail(root, "Door", Vector3(1.0, 2.1, 0.08), Vector3(0, 1.05, -depth * 0.5 - 0.06), Color(0.16, 0.14, 0.11))
 	for floor_index in range(1, int(height / 3.0)):
 		_detail(root, "ConcreteBand", Vector3(width + 0.08, 0.12, depth + 0.08), Vector3(0, float(floor_index) * 3.0, 0), trim)
+
+func _roof_details(parent: Node3D, width: float, depth: float, height: float, roof_color: Color) -> void:
+	var roof_y := height + 0.32
+	var metal := _material(Color(0.24, 0.26, 0.24), 0.68)
+	var tank := MeshInstance3D.new()
+	tank.name = "RoofWaterTank"
+	var tank_mesh := CylinderMesh.new()
+	tank_mesh.top_radius = 0.72
+	tank_mesh.bottom_radius = 0.72
+	tank_mesh.height = 1.45
+	tank.mesh = tank_mesh
+	tank.position = Vector3(width * 0.22, roof_y + 0.72, -depth * 0.18)
+	tank.material_override = _material(Color(0.29, 0.32, 0.29), 0.58)
+	parent.add_child(tank)
+
+	var tank_base := _detail(parent, "TankBase", Vector3(1.65, 0.16, 1.65), Vector3(width * 0.22, roof_y + 0.08, -depth * 0.18), roof_color)
+	var vent := _detail(parent, "RoofVent", Vector3(0.72, 0.62, 0.72), Vector3(-width * 0.25, roof_y + 0.31, depth * 0.20), Color(0.25, 0.27, 0.25))
+	var vent_cap := _detail(parent, "RoofVentCap", Vector3(0.92, 0.12, 0.92), Vector3(-width * 0.25, roof_y + 0.68, depth * 0.20), Color(0.17, 0.19, 0.18))
+	var antenna := MeshInstance3D.new()
+	antenna.name = "RoofAntenna"
+	var antenna_mesh := CylinderMesh.new()
+	antenna_mesh.top_radius = 0.025
+	antenna_mesh.bottom_radius = 0.04
+	antenna_mesh.height = 1.8
+	antenna.mesh = antenna_mesh
+	antenna.position = Vector3(0, roof_y + 0.9, depth * 0.28)
+	antenna.material_override = metal
+	parent.add_child(antenna)
+
 
 func _tree(pos: Vector3) -> void:
 	var trunk := MeshInstance3D.new()
