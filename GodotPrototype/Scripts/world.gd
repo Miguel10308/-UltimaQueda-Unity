@@ -41,6 +41,31 @@ func _detail(parent: Node3D, name: String, size: Vector3, pos: Vector3, color: C
 	parent.add_child(item)
 	return item
 
+func _breakable_window(parent: Node3D, pos: Vector3) -> void:
+	var pane := StaticBody3D.new()
+	pane.name = "BreakableWindow"
+	pane.position = pos
+	pane.set_script(load("res://Scripts/breakable_window.gd"))
+	parent.add_child(pane)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(0.95, 1.0, 0.12)
+	collision.shape = shape
+	pane.add_child(collision)
+	var glass := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.95, 1.0, 0.06)
+	glass.mesh = mesh
+	glass.material_override = _material(Color(0.12, 0.20, 0.21))
+	pane.add_child(glass)
+	var frame := MeshInstance3D.new()
+	var frame_mesh := BoxMesh.new()
+	frame_mesh.size = Vector3(1.08, 0.08, 0.10)
+	frame.mesh = frame_mesh
+	frame.position.y = 0.55
+	frame.material_override = _material(Color(0.30, 0.29, 0.25))
+	pane.add_child(frame)
+
 func _building(center: Vector3, width: float, depth: float, height: float, wall_color: Color, roof_color: Color) -> void:
 	var root := Node3D.new()
 	root.name = "Building"
@@ -53,8 +78,7 @@ func _building(center: Vector3, width: float, depth: float, height: float, wall_
 	var count := int(width / 2.2)
 	for i in range(count):
 		var x := -width * 0.5 + 1.1 + float(i) * 2.2
-		_detail(root, "WindowGlass", Vector3(0.95, 1.0, 0.06), Vector3(x, height * 0.62, -depth * 0.5 - 0.04), window_color)
-		_detail(root, "WindowFrame", Vector3(1.12, 0.10, 0.10), Vector3(x, height * 0.62 + 0.55, -depth * 0.5 - 0.08), trim)
+		_breakable_window(root, Vector3(x, height * 0.62, -depth * 0.5 - 0.04))
 		_detail(root, "WindowSill", Vector3(1.12, 0.10, 0.10), Vector3(x, height * 0.62 - 0.55, -depth * 0.5 - 0.08), trim)
 	_detail(root, "Door", Vector3(1.0, 2.1, 0.08), Vector3(0, 1.05, -depth * 0.5 - 0.06), Color(0.16, 0.14, 0.11))
 	for floor_index in range(1, int(height / 3.0)):
