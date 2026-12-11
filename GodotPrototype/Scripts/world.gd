@@ -1,9 +1,13 @@
 extends Node3D
 
 var player_controller: CharacterBody3D
+var transport_plane: Node3D
+var plane_propellers: Array[Node3D] = []
+var plane_clock := 0.0
 
 func _ready() -> void:
 	_build_environment()
+	_build_transport_plane()
 	_build_player()
 	_build_hud()
 
@@ -186,3 +190,47 @@ func _action_button(layer: CanvasLayer, caption: String, offset: Vector2) -> But
 	button.add_theme_font_size_override("font_size", 15)
 	layer.add_child(button)
 	return button
+
+func _plane_part(parent: Node3D, name: String, size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var part := MeshInstance3D.new()
+	part.name = name
+	part.mesh = mesh
+	part.position = pos
+	part.material_override = _material(color, 0.62)
+	parent.add_child(part)
+	return part
+
+func _build_transport_plane() -> void:
+	transport_plane = Node3D.new()
+	transport_plane.name = "TransportAircraft"
+	transport_plane.position = Vector3(0, 35, 5)
+	transport_plane.rotation_degrees.y = 180
+	add_child(transport_plane)
+	var paint := Color(0.23, 0.27, 0.23)
+	var dark := Color(0.09, 0.11, 0.10)
+	_plane_part(transport_plane, "Fuselage", Vector3(2.2, 2.0, 13.0), Vector3(0, 0, 0), paint)
+	_plane_part(transport_plane, "Nose", Vector3(1.8, 1.55, 2.0), Vector3(0, 0.12, -7.0), dark)
+	_plane_part(transport_plane, "MainWing", Vector3(17.0, 0.32, 3.0), Vector3(0, 0.55, -1.2), paint)
+	_plane_part(transport_plane, "TailWing", Vector3(7.0, 0.24, 1.8), Vector3(0, 0.65, 5.2), paint)
+	_plane_part(transport_plane, "TailFin", Vector3(0.28, 2.6, 2.2), Vector3(0, 1.55, 5.5), paint)
+	for side in [-1.0, 1.0]:
+		_plane_part(transport_plane, "Engine", Vector3(1.15, 1.15, 3.4), Vector3(side * 4.2, 0.1, -1.3), dark)
+		var prop := Node3D.new()
+		prop.name = "Propeller"
+		prop.position = Vector3(side * 4.2, 0.1, -3.1)
+		transport_plane.add_child(prop)
+		_plane_part(prop, "BladeA", Vector3(0.16, 2.7, 0.18), Vector3.ZERO, Color(0.045, 0.05, 0.045))
+		var blade_b := _plane_part(prop, "BladeB", Vector3(0.16, 2.7, 0.18), Vector3.ZERO, Color(0.045, 0.05, 0.045))
+		blade_b.rotation.z = PI * 0.5
+		plane_propellers.append(prop)
+	for side in [-1.0, 1.0]:
+		_plane_part(transport_plane, "CockpitGlass", Vector3(0.72, 0.65, 0.12), Vector3(side * 0.48, 0.58, -5.7), Color(0.10, 0.18, 0.21))
+
+func _process(delta: float) -> void:
+	plane_clock += delta
+	for prop in plane_propellers:
+		prop.rotation.z += delta * 24.0
+	if transport_plane != null:
+		transport_plane.position.x = sin(plane_clock * 0.12) * 0.8
