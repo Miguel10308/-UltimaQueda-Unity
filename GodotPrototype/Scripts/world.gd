@@ -110,6 +110,46 @@ func _tree(pos: Vector3) -> void:
 	crown.material_override = _material(Color(0.12, 0.20, 0.11))
 	add_child(crown)
 
+func _street_lamp(pos: Vector3) -> void:
+	var pole := MeshInstance3D.new()
+	pole.name = "StreetLampPole"
+	var pole_mesh := CylinderMesh.new()
+	pole_mesh.top_radius = 0.07
+	pole_mesh.bottom_radius = 0.11
+	pole_mesh.height = 5.2
+	pole.mesh = pole_mesh
+	pole.position = pos + Vector3(0, 2.6, 0)
+	pole.material_override = _material(Color(0.16, 0.18, 0.17), 0.72)
+	add_child(pole)
+
+	var arm := MeshInstance3D.new()
+	arm.name = "StreetLampArm"
+	var arm_mesh := BoxMesh.new()
+	arm_mesh.size = Vector3(1.15, 0.10, 0.12)
+	arm.mesh = arm_mesh
+	arm.position = pos + Vector3(0.48, 5.05, 0)
+	arm.material_override = pole.material_override
+	add_child(arm)
+
+	var housing := MeshInstance3D.new()
+	housing.name = "StreetLampHousing"
+	var housing_mesh := BoxMesh.new()
+	housing_mesh.size = Vector3(0.48, 0.16, 0.32)
+	housing.mesh = housing_mesh
+	housing.position = pos + Vector3(0.95, 4.98, 0)
+	housing.material_override = _material(Color(0.25, 0.27, 0.24), 0.55)
+	add_child(housing)
+
+	var lens := MeshInstance3D.new()
+	lens.name = "StreetLampLens"
+	var lens_mesh := BoxMesh.new()
+	lens_mesh.size = Vector3(0.34, 0.035, 0.22)
+	lens.mesh = lens_mesh
+	lens.position = pos + Vector3(0.95, 4.88, 0)
+	lens.material_override = _material(Color(0.72, 0.66, 0.43), 0.35)
+	add_child(lens)
+
+
 func _build_environment() -> void:
 	var world_env := WorldEnvironment.new()
 	var environment := Environment.new()
@@ -133,6 +173,9 @@ func _build_environment() -> void:
 		_detail(self, "RoadMarking", Vector3(0.22, 0.025, 3.0), Vector3(0, 0.09, float(z)), Color(0.72, 0.68, 0.48))
 	_box(self, "SidewalkLeft", Vector3(3, 0.25, 100), Vector3(-7.5, 0.08, -8), Color(0.34, 0.34, 0.30))
 	_box(self, "SidewalkRight", Vector3(3, 0.25, 100), Vector3(7.5, 0.08, -8), Color(0.34, 0.34, 0.30))
+	for lamp_z in [-42.0, -22.0, -2.0, 18.0]:
+		_street_lamp(Vector3(-9.4, 0, lamp_z))
+		_street_lamp(Vector3(9.4, 0, lamp_z + 8.0))
 
 	_building(Vector3(-16, 0, -18), 11, 10, 7, Color(0.34, 0.31, 0.26), Color(0.19, 0.19, 0.17))
 	_building(Vector3(17, 0, -22), 12, 11, 9, Color(0.31, 0.33, 0.32), Color(0.16, 0.17, 0.17))
