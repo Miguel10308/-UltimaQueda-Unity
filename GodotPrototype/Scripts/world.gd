@@ -616,16 +616,32 @@ func _build_environment() -> void:
 	sky_material.ground_horizon_color = Color(0.34, 0.34, 0.29)
 	sky_material.sun_angle_max = 18.0
 	environment.sky.sky_material = sky_material
+	# Atmosfera cinematográfica leve, calibrada para o renderer Mobile.
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.48, 0.52, 0.58)
-	environment.ambient_light_energy = 0.55
+	environment.ambient_light_energy = 0.68
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.adjustment_enabled = true
+	environment.adjustment_brightness = 1.0
+	environment.adjustment_contrast = 1.08
+	environment.adjustment_saturation = 0.88
+	environment.fog_enabled = true
+	environment.fog_light_color = Color(0.53, 0.55, 0.52)
+	environment.fog_light_energy = 0.72
+	environment.fog_density = 0.0045
+	environment.fog_sky_affect = 0.18
+	environment.fog_aerial_perspective = 0.28
 	world_env.environment = environment
 	add_child(world_env)
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -32, 0)
-	sun.light_energy = 1.25
+	sun.light_color = Color(1.0, 0.91, 0.78)
+	sun.light_energy = 1.15
 	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 110.0
+	sun.shadow_bias = 0.035
+	sun.shadow_blur = 2.0
 	add_child(sun)
 
 	_box(self, "Ground", Vector3(180, 1, 180), Vector3(0, -0.55, 0), Color(0.19, 0.25, 0.17))
