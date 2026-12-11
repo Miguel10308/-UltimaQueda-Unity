@@ -2,66 +2,60 @@ using System;
 using System.Threading.Tasks;
 using UnityEngine;
 using Unity.Netcode;
-using Unity.Networking.Transport;
 using Unity.Netcode.Transports.UTP;
 using Unity.Services.Core;
 using Unity.Services.Authentication;
 using Unity.Services.Relay;
 using Unity.Services.Relay.Models;
-using Unity.Services.Relay.Http;
-using Unity.Services.Multiplayer;
 using UltimaQueda.Gameplay;
 
 namespace UltimaQueda.Networking
 {
-    /// <summary>
-    /// Relay-backed host/join bootstrap for up to 30 clients including the host.
-    /// Requires a linked Unity Gaming Services project and Relay enabled in its dashboard.
-    /// </summary>
     public sealed class RelayMultiplayerManager : MonoBehaviour
     {
         public static RelayMultiplayerManager Instance { get; private set; }
-
+        [SerializeField] private GameObject networkPlayerPrefab;
         [SerializeField] private string connectionType = "dtls";
         public string JoinCode { get; private set; }
         public string Status { get; private set; } = "Desconectado";
+        public BattleRoyaleTeamMode SelectedMode { get; private set; } = BattleRoyaleTeamMode.Solo;
         public event Action<string> StatusChanged;
-
+        public event Action<NetworkPlayerMotor> LocalPlayerReady;
         private NetworkManager networkManager;
-        private GameObject runtimePlayerPrefab;
         private bool servicesReady;
+        private bool initialized;
 
         private void Awake()
         {
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
             DontDestroyOnLoad(gameObject);
-            CreateNetworkRuntime();
         }
 
-        private void CreateNetworkRuntime()
+        public void Initialize(GameObject playerPrefab)
         {
-            var networkObject = new GameObject("UltimaQueda_NetworkManager");
-            DontDestroyOnLoad(networkObject);
-            networkManager = networkObject.AddComponent<NetworkManager>();
-            var transport = networkObject.AddComponent<UnityTransport>();
+            if (initialized) return;
+            networkPlayerPrefab = playerPrefab;
+            if (networkPlayerPrefab == null)
+            {
+                SetStatus("Prefab de rede ausente. Execute Ultima Queda > Criar prefab de rede no Editor.");
+                return;
+            }
+            var go = new GameObject("UltimaQueda_NetworkManager");
+            DontDestroyOnLoad(go);
+            networkManager = go.AddComponent<NetworkManager>();
+            var transport = go.AddComponent<UnityTransport>();
             networkManager.NetworkConfig.NetworkTransport = transport;
             networkManager.NetworkConfig.MaxConnectedClients = BattleRoyaleMatchSettings.MaxPlayers;
             networkManager.NetworkConfig.ConnectionApproval = true;
+            networkManager.NetworkConfig.PlayerPrefab = networkPlayerPrefab;
+            networkManager.AddNetworkPrefab(networkPlayerPrefab);
             networkManager.ConnectionApprovalCallback = ApproveConnection;
-
-            runtimePlayerPrefab = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            runtimePlayerPrefab.name = "RuntimeNetworkPlayer";
-            runtimePlayerPrefab.AddComponent<NetworkObject>();
-            runtimePlayerPrefab.AddComponent<NetworkTransform>();
-            runtimePlayerPrefab.AddComponent<NetworkPlayerMotor>();
-            networkManager.AddNetworkPrefab(runtimePlayerPrefab);
-            networkManager.NetworkConfig.PlayerPrefab = runtimePlayerPrefab;
-            runtimePlayerPrefab.SetActive(false);
+            networkManager.OnClientConnectedCallback += HandleClientConnected;
+            initialized = true;
         }
 
-        private void ApproveConnection(NetworkManager.ConnectionApprovalRequest request,
-            NetworkManager.ConnectionApprovalResponse response)
+        private void ApproveConnection(NetworkManager.ConnectionApprovalRequest request, NetworkManager.ConnectionApprovalResponse response)
         {
             response.Approved = networkManager.ConnectedClientsIds.Count < BattleRoyaleMatchSettings.MaxPlayers;
             response.CreatePlayerObject = response.Approved;
@@ -69,83 +63,98 @@ namespace UltimaQueda.Networking
             if (!response.Approved) response.Reason = "Partida cheia.";
         }
 
+        private void HandleClientConnected(ulong clientId)
+        {
+            if (!networkManager.IsServer) return;
+            if (networkManager.ConnectedClients.TryGetValue(clientId, out var client) && client.PlayerObject != null)
+            {
+                var player = client.PlayerObject.GetComponent<NetworkPlayerMotor>();
+                if (player != null)
+                {
+                    int index = networkManager.ConnectedClientsIds.IndexOf(clientId);
+                    player.SetTeamOnServer(index / BattleRoyaleMatchSettings.GetTeamSize(SelectedMode));
+                    if (player.IsOwner) LocalPlayerReady?.Invoke(player);
+                }
+            }
+        }
+
+        public void NotifyLocalPlayer(NetworkPlayerMotor player)
+        {
+            if (player != null && player.IsOwner) LocalPlayerReady?.Invoke(player);
+        }
+
         private async Task EnsureServicesAsync()
         {
-            if (!servicesReady)
-            {
-                await UnityServices.InitializeAsync();
-                if (!AuthenticationService.Instance.IsSignedIn)
-                    await AuthenticationService.Instance.SignInAnonymouslyAsync();
-                servicesReady = true;
-            }
+            if (servicesReady) return;
+            await UnityServices.InitializeAsync();
+            if (!AuthenticationService.Instance.IsSignedIn)
+                await AuthenticationService.Instance.SignInAnonymouslyAsync();
+            servicesReady = true;
         }
 
         public async void CreateRoom(BattleRoyaleTeamMode mode)
         {
             try
             {
-                SetStatus("Preparando partida...");
+                if (!initialized) throw new InvalidOperationException("Prefab de rede não configurado.");
+                if (networkManager.IsListening) throw new InvalidOperationException("Você já está conectado.");
+                SelectedMode = mode;
+                SetStatus("Preparando sala " + mode + "...");
                 await EnsureServicesAsync();
-                if (networkManager.IsListening) throw new InvalidOperationException("Você já está conectado a uma partida.");
-
-                int teamSize = BattleRoyaleMatchSettings.GetTeamSize(mode);
-                var allocation = await RelayService.Instance.CreateAllocationAsync(
-                    BattleRoyaleMatchSettings.MaxPlayers - 1);
-                var relayData = AllocationUtils.ToRelayServerData(allocation, connectionType);
-                networkManager.GetComponent<UnityTransport>().SetRelayServerData(relayData);
+                var allocation = await RelayService.Instance.CreateAllocationAsync(BattleRoyaleMatchSettings.MaxPlayers - 1);
+                networkManager.GetComponent<UnityTransport>().SetRelayServerData(AllocationUtils.ToRelayServerData(allocation, connectionType));
                 JoinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
-
-                networkManager.NetworkConfig.MaxConnectedClients = BattleRoyaleMatchSettings.MaxPlayers;
                 if (!networkManager.StartHost()) throw new InvalidOperationException("Não foi possível iniciar o host.");
-                SetStatus("Sala criada. Código: " + JoinCode + " | Modo: " + mode + " | Equipe: " + teamSize);
+                SetStatus("Sala " + mode + " criada. Código: " + JoinCode);
+                if (networkManager.LocalClient?.PlayerObject != null)
+                {
+                    var player = networkManager.LocalClient.PlayerObject.GetComponent<NetworkPlayerMotor>();
+                    if (player != null) { player.SetTeamOnServer(0); LocalPlayerReady?.Invoke(player); }
+                }
             }
-            catch (Exception exception)
-            {
-                SetStatus("Falha ao criar sala: " + exception.Message);
-            }
+            catch (Exception e) { SetStatus("Erro ao criar sala: " + e.Message); }
         }
 
-        public async void JoinRoom(string joinCode)
+        public async void JoinRoom(string code)
         {
             try
             {
-                SetStatus("Entrando na partida...");
+                if (!initialized) throw new InvalidOperationException("Prefab de rede não configurado.");
+                if (networkManager.IsListening) throw new InvalidOperationException("Você já está conectado.");
+                if (string.IsNullOrWhiteSpace(code)) throw new ArgumentException("Digite o código da sala.");
+                SetStatus("Entrando na sala...");
                 await EnsureServicesAsync();
-                if (networkManager.IsListening) throw new InvalidOperationException("Você já está conectado a uma partida.");
-                if (string.IsNullOrWhiteSpace(joinCode)) throw new ArgumentException("Digite o código da sala.");
-
-                var allocation = await RelayService.Instance.JoinAllocationAsync(joinCode.Trim().ToUpperInvariant());
-                var relayData = AllocationUtils.ToRelayServerData(allocation, connectionType);
-                networkManager.GetComponent<UnityTransport>().SetRelayServerData(relayData);
-                if (!networkManager.StartClient()) throw new InvalidOperationException("Não foi possível conectar ao host.");
-                JoinCode = joinCode.Trim().ToUpperInvariant();
+                var allocation = await RelayService.Instance.JoinAllocationAsync(code.Trim().ToUpperInvariant());
+                networkManager.GetComponent<UnityTransport>().SetRelayServerData(AllocationUtils.ToRelayServerData(allocation, connectionType));
+                if (!networkManager.StartClient()) throw new InvalidOperationException("Não foi possível conectar.");
+                JoinCode = code.Trim().ToUpperInvariant();
                 SetStatus("Conectando à sala " + JoinCode + "...");
             }
-            catch (Exception exception)
-            {
-                SetStatus("Falha ao entrar: " + exception.Message);
-            }
+            catch (Exception e) { SetStatus("Erro ao entrar: " + e.Message); }
         }
 
         public void LeaveRoom()
         {
-            if (networkManager != null && networkManager.IsListening)
-                networkManager.Shutdown();
+            if (networkManager != null && networkManager.IsListening) networkManager.Shutdown();
             JoinCode = null;
-            SetStatus("Você saiu da partida.");
+            SetStatus("Você saiu da sala.");
         }
 
         private void SetStatus(string value)
         {
             Status = value;
             StatusChanged?.Invoke(value);
-            Debug.Log("[Última Queda Multiplayer] " + value);
+            Debug.Log("[Última Queda] " + value);
         }
 
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
-            if (networkManager != null && networkManager.IsListening) networkManager.Shutdown();
+            if (networkManager != null)
+            {
+                networkManager.OnClientConnectedCallback -= HandleClientConnected;
+                if (networkManager.IsListening) networkManager.Shutdown();
+            }
         }
     }
 }
