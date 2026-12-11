@@ -215,6 +215,12 @@ func _build_transport_plane() -> void:
 	_plane_part(transport_plane, "MainWing", Vector3(17.0, 0.32, 3.0), Vector3(0, 0.55, -1.2), paint)
 	_plane_part(transport_plane, "TailWing", Vector3(7.0, 0.24, 1.8), Vector3(0, 0.65, 5.2), paint)
 	_plane_part(transport_plane, "TailFin", Vector3(0.28, 2.6, 2.2), Vector3(0, 1.55, 5.5), paint)
+	_plane_part(transport_plane, "CargoDoor", Vector3(1.75, 1.55, 0.16), Vector3(0, -0.45, 6.55), dark)
+	_plane_part(transport_plane, "RearRamp", Vector3(1.9, 0.16, 2.4), Vector3(0, -1.15, 7.6), paint)
+	for side in [-1.0, 1.0]:
+		for window_index in range(4):
+			var cabin_window := _plane_part(transport_plane, "CabinWindow", Vector3(0.08, 0.28, 0.42), Vector3(side * 1.12, 0.35, -3.5 + float(window_index) * 1.65), Color(0.07, 0.13, 0.16))
+			cabin_window.material_override.metallic = 0.35
 	for side in [-1.0, 1.0]:
 		_plane_part(transport_plane, "Engine", Vector3(1.15, 1.15, 3.4), Vector3(side * 4.2, 0.1, -1.3), dark)
 		var prop := Node3D.new()
@@ -234,3 +240,4 @@ func _process(delta: float) -> void:
 		prop.rotation.z += delta * 24.0
 	if transport_plane != null:
 		transport_plane.position.x = sin(plane_clock * 0.12) * 0.8
+		transport_plane.position.z = 5.0 + sin(plane_clock * 0.08) * 2.0
