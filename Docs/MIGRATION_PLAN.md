@@ -42,10 +42,15 @@
 - Arrastar o prefab do personagem para o campo `Character Model Prefab` do componente `GameplayBootstrap`. No runtime, o modelo será instanciado como filho visual do jogador. O objeto raiz mantém `CharacterController`, `ThirdPersonMotor` e `ThirdPersonAnimationDriver`; o modelo filho precisa conter um `Animator`.
 - Criar um Animator Controller com os parâmetros `Speed` (float), `IsGrounded` (bool), `VerticalSpeed` (float) e `Sprint` (bool); conectar clipes compatíveis com o rig importado. O driver apenas fornece os parâmetros, não cria nem inventa clipes.
 - Importar modelos/animações otimizados.
-- Definir autoridade de servidor e protocolo de sincronização para até 16 jogadores.
+- `Assets/Scripts/Gameplay/BattleRoyaleMatchSettings.cs` define o alvo de 30 jogadores por partida (`MaxPlayers = 30`) e mínimo de 2 para iniciar. Isso é configuração local de projeto, não habilita multiplayer sozinho.
+- Implementar autoridade de servidor, matchmaking e sincronização com limite real de 30 jogadores; validar latência, reconexão, consumo de rede e desempenho antes de liberar partidas cheias.
 - Não confiar em dados de administrador enviados pelo cliente; o servidor continua sendo a autoridade.
 
-## 5. Android e validação
+## 5. Modelos 3D e personagens
+- O projeto já tem o utilitário de importação Humanoid para FBX, mas ainda não contém um FBX real do soldado nem clipes de animação finais.
+- Um FBX válido precisa ser gerado/exportado por uma ferramenta 3D e enviado com suas texturas. O código pode automatizar parte da importação no Unity Editor, mas não substitui a malha 3D, materiais, rig e animações.
+
+## 6. Android e validação
 - Ajustar qualidade para aparelho com 4 GB RAM.
 - Testar consumo de memória, rede, reconexão e login.
 - Só considerar substituição do HTML depois de aprovação explícita do proprietário e testes de regressão.
