@@ -11,6 +11,7 @@ namespace UltimaQueda.Bootstrap
         private static Transform root;
         private static Material grass, asphalt, dirt, concrete, roof, glass, bark, leaves, rock, sand;
         private static Material trim, facadeAccent, industrialAccent, signMaterial;
+        private static Material cityWallWarm, cityWallCool, industrialWall;
 
         public static void Build()
         {
@@ -31,6 +32,9 @@ namespace UltimaQueda.Bootstrap
             facadeAccent = Mat("Shared_Facade_Accent", new Color(0.37f, 0.34f, 0.28f));
             industrialAccent = Mat("Industrial_Accent", new Color(0.30f, 0.34f, 0.35f));
             signMaterial = Mat("District_Sign", new Color(0.12f, 0.16f, 0.15f));
+            cityWallWarm = Mat("City_Wall_Warm", new Color(0.48f, 0.43f, 0.35f));
+            cityWallCool = Mat("City_Wall_Cool", new Color(0.38f, 0.42f, 0.42f));
+            industrialWall = Mat("Industrial_Wall", new Color(0.32f, 0.36f, 0.37f));
 
             BuildGround();
             BuildRoadNetwork();
@@ -100,21 +104,23 @@ namespace UltimaQueda.Bootstrap
             // Split the front wall to leave a walkable doorway in the center.
             float sideWidth = (s.x - 2.2f) * 0.5f;
             Put(PrimitiveType.Cube, name + "_Front_L", p + new Vector3(-(1.1f + sideWidth*0.5f),s.y*0.5f,-s.z*0.5f),
-                new Vector3(sideWidth,s.y,t), concrete);
+                new Vector3(sideWidth,s.y,t), wallMaterial);
             Put(PrimitiveType.Cube, name + "_Front_R", p + new Vector3(1.1f + sideWidth*0.5f,s.y*0.5f,-s.z*0.5f),
-                new Vector3(sideWidth,s.y,t), concrete);
+                new Vector3(sideWidth,s.y,t), wallMaterial);
             Put(PrimitiveType.Cube, name + "_DoorHeader", p + new Vector3(0f,2.5f,-s.z*0.5f),
                 new Vector3(2.2f,1f,t), concrete);
             Put(PrimitiveType.Cube, name + "_Back", p + new Vector3(0f,s.y*0.5f,s.z*0.5f),
-                new Vector3(s.x,s.y,t), concrete);
+                new Vector3(s.x,s.y,t), wallMaterial);
             Put(PrimitiveType.Cube, name + "_Left", p + new Vector3(-s.x*0.5f,s.y*0.5f,0f),
-                new Vector3(t,s.y,s.z), concrete);
+                new Vector3(t,s.y,s.z), wallMaterial);
             Put(PrimitiveType.Cube, name + "_Right", p + new Vector3(s.x*0.5f,s.y*0.5f,0f),
-                new Vector3(t,s.y,s.z), concrete);
+                new Vector3(t,s.y,s.z), wallMaterial);
             // Shared materials keep the number of material instances low on Android.
             // Facade bands, corner columns and roof edge give each block a finished silhouette.
             bool industrial = name.StartsWith("Warehouse") || name.StartsWith("Factory");
             Material wallAccent = industrial ? industrialAccent : facadeAccent;
+            Material wallMaterial = industrial ? industrialWall :
+                (name.EndsWith("1") || name.EndsWith("4") ? cityWallWarm : cityWallCool);
             Put(PrimitiveType.Cube, name + "_Front_Beltline",
                 p + new Vector3(0f,s.y*0.52f,-s.z*0.5f-0.28f),
                 new Vector3(s.x,0.22f,0.16f), trim);
