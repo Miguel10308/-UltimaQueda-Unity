@@ -7,12 +7,12 @@ namespace UltimaQueda.EditorTools
 {
     public static class NetworkPlayerPrefabBuilder
     {
-        private const string Folder="Assets/Prefabs";
-        private const string PrefabPath="Assets/Prefabs/NetworkPlayer.prefab";
+        private const string Folder="Assets/Resources";
+        private const string PrefabPath="Assets/Resources/NetworkPlayer.prefab";
         [MenuItem("Ultima Queda/Criar prefab de rede")]
         public static void Create()
         {
-            if(!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets","Prefabs");
+            if(!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets","Resources");
             var root=new GameObject("NetworkPlayer");
             var visual=GameObject.CreatePrimitive(PrimitiveType.Capsule);
             visual.name="TemporaryVisual_ReplaceWithSoldier";visual.transform.SetParent(root.transform,false);visual.transform.localPosition=Vector3.up;
