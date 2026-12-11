@@ -17,9 +17,10 @@
 - `Assets/Editor/SoldierFbxSetup.cs`: ferramenta do Editor para configurar o FBX como Humanoid e importar materiais. Não exige nomes de clipes específicos e ignora parâmetros ausentes.
 - `ThirdPersonCamera.cs`: câmera de acompanhamento em terceira pessoa.
 - `MobileJoystick.cs` e `MobileActionButton.cs`: entrada por toque para joystick, corrida e salto.
-- `GameplayBootstrap.cs`: cria um cenário de treino provisório, câmera e interface touch em runtime. O campo `Character Model Prefab` recebe o prefab 3D real no Inspector; não cria mais uma cápsula como personagem de substituição. O prefab deve ter um `Animator` e ficar alinhado ao pivô do jogador.
+- `GameplayBootstrap.cs`: inicializa o mapa de treino, jogador, câmera e interface touch em runtime.
+- `TrainingMapBuilder.cs`: monta um blockout 3D leve com terreno, trilha central, três estruturas de treino, coberturas, árvores, rochas, colinas de limite, iluminação e neblina. Os objetos geométricos são marcadores provisórios de cenário, não modelos finais realistas; devem ser substituídos por assets 3D otimizados quando estiverem disponíveis. O campo `Character Model Prefab` recebe o prefab 3D real no Inspector; não cria mais uma cápsula como personagem de substituição. O prefab deve ter um `Animator` e ficar alinhado ao pivô do jogador.
 - Para experimentar: crie uma cena chamada `Gameplay`, adicione um GameObject vazio chamado `GameplayBootstrap` e anexe o script `UltimaQueda.Bootstrap.GameplayBootstrap`. Adicione essa cena às Build Settings para Android.
-- Esta entrega contém os scripts-base; a cena ainda precisa ser montada/importada e testada no Unity Editor.
+- Esta entrega contém os scripts-base e o gerador do blockout; a cena Gameplay ainda precisa ser criada, receber o componente GameplayBootstrap, ser adicionada às Build Settings e testada no Unity Editor. A revisão pelo GitHub não substitui compilação nem teste em aparelho.
 - Movimento, corrida e salto estão no protótipo. A passagem por janela fica para uma subetapa posterior, depois da validação da movimentação.
 
 ## 4. Conteúdo e multiplayer
